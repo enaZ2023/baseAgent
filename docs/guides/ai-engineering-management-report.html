@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>当人类不再亲手写代码：顶尖 AI 团队工程管理实践 × baseAgent Runtime 认知地图（v3 双引擎深度合订版）</title>
+  <style>
+    :root {
+      --text: var(--color-text-primary, #1c1b18);
+      --text-secondary: var(--color-text-secondary, #4f4c45);
+      --text-muted: var(--color-text-tertiary, #767268);
+      --surface: var(--color-background-secondary, #ffffff);
+      --surface-subtle: var(--color-background-tertiary, #f3f1eb);
+      --border: var(--color-border-tertiary, #e4e1d7);
+      --border-strong: var(--color-border-secondary, #cfc9bc);
+      --accent: var(--color-accent, #2563eb);
+      --accent-soft: rgba(37, 99, 235, 0.09);
+      --accent-border: rgba(37, 99, 235, 0.28);
+      --green: #15803d;
+      --green-soft: rgba(21, 128, 61, 0.10);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.10);
+      --red: #b91c1c;
+      --red-soft: rgba(185, 28, 28, 0.09);
+      --purple: #6d28d9;
+      --purple-soft: rgba(109, 40, 217, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    :root[data-theme="dark"] {
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.12);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.12);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.12);
+      --purple: #c4b5fd;
+      --purple-soft: rgba(196, 181, 253, 0.14);
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --accent-border: rgba(96, 165, 250, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --green: #4ade80;
+        --green-soft: rgba(74, 222, 128, 0.12);
+        --amber: #fbbf24;
+        --amber-soft: rgba(251, 191, 36, 0.12);
+        --red: #f87171;
+        --red-soft: rgba(248, 113, 113, 0.12);
+        --purple: #c4b5fd;
+        --purple-soft: rgba(196, 181, 253, 0.14);
+        --accent-soft: rgba(96, 165, 250, 0.14);
+        --accent-border: rgba(96, 165, 250, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.87em;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 0.1em 0.36em;
+      border-radius: 5px;
+      word-break: break-word;
+    }
+
+    pre {
+      margin: 12px 0;
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 20px 64px;
+    }
+
+    /* Quick Nav */
+    .toc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 0 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .toc-pill {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .toc-pill:hover {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      text-decoration: none;
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 24px;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(22px, 3.4vw, 30px);
+      line-height: 1.28;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      font-size: 14.8px;
+      color: var(--text-secondary);
+      margin: 0 0 16px;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+    }
+    .badge.ok {
+      background: var(--green-soft);
+      border-color: transparent;
+      color: var(--green);
+    }
+    .badge.purple {
+      background: var(--purple-soft);
+      border-color: transparent;
+      color: var(--purple);
+    }
+
+    .thesis-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin: 14px 0 0;
+      font-size: 14.8px;
+    }
+
+    .trio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .trio-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .trio-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .trio-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 34px;
+      scroll-margin-top: 20px;
+    }
+    h2 {
+      font-size: 20px;
+      line-height: 1.35;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+    h3 {
+      font-size: 16px;
+      margin: 18px 0 8px;
+    }
+    p { margin: 0 0 12px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .card.highlight-border {
+      border-color: var(--accent-border);
+    }
+
+    .formula-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.3px;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+    .formula-box .muted { color: var(--text-muted); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      margin: 14px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-subtle);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Team cards */
+    .team-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .team-name {
+      font-size: 16.5px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .team-tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+    .team-tag.green { background: var(--green-soft); color: var(--green); }
+    .team-tag.amber { background: var(--amber-soft); color: var(--amber); }
+    .team-card ul {
+      margin: 8px 0 10px;
+      padding-left: 18px;
+    }
+    .team-card li { margin-bottom: 7px; }
+    .takeaway {
+      background: var(--surface-subtle);
+      border-left: 3px solid var(--accent);
+      padding: 10px 13px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 13.6px;
+      margin-top: 10px;
+    }
+    .link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .evidence-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+
+    /* Callouts */
+    .note-box {
+      background: var(--amber-soft);
+      border: 1px solid rgba(180, 83, 9, 0.30);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13.5px;
+      margin: 12px 0;
+    }
+    .danger-box {
+      background: var(--red-soft);
+      border: 1px solid rgba(185, 28, 28, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13.5px;
+      margin: 12px 0;
+    }
+
+    /* Pillars */
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+    .pillar-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      margin-bottom: 6px;
+    }
+    .pillar-card p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* Runtime Flow */
+    .flow-diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+    .flow-node {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      text-align: center;
+      min-width: 112px;
+    }
+    .flow-node.highlight {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .fn-title { font-size: 13px; font-weight: 700; display: block; }
+    .fn-sub { font-size: 11.5px; color: var(--text-muted); display: block; }
+    .flow-arrow { color: var(--text-muted); font-weight: 700; font-size: 16px; }
+
+    /* Code header with copy button */
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 6px;
+    }
+    .code-header strong { font-size: 14px; }
+
+    /* Checklist */
+    .check-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .check-group h3 {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+      color: var(--accent);
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13.7px;
+      cursor: pointer;
+    }
+    .check-item:last-child { margin-bottom: 0; }
+    .check-item input[type="checkbox"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+    }
+    .check-item.checked span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* 5 Questions Banner */
+    .five-q {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin: 18px 0;
+    }
+    .five-q h3 { margin: 0 0 10px; font-size: 16px; }
+    .five-q ol { margin: 0; padding-left: 20px; }
+    .five-q li { margin-bottom: 5px; font-weight: 500; }
+
+    /* Decision Cards */
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .decision-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .decision-card h4 { margin: 0 0 6px; font-size: 14.5px; }
+    .decision-card p { margin: 0; font-size: 13.2px; color: var(--text-secondary); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn.secondary {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn.small {
+      min-height: 32px;
+      padding: 4px 11px;
+      font-size: 12.5px;
+    }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+    summary {
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    details ul {
+      margin: 10px 0 4px;
+      padding-left: 18px;
+      font-size: 13.2px;
+    }
+    details li { margin-bottom: 5px; }
+
+    footer {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 520px) {
+      .container { padding: 14px 12px 48px; }
+      .hero { padding: 18px 14px; }
+      .card { padding: 14px 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="toc-bar" aria-label="章节导航">
+      <a class="toc-pill" href="#dual-engine">双引擎对比</a>
+      <a class="toc-pill" href="#paradigm">1. 范式转移</a>
+      <a class="toc-pill" href="#teams">2. 顶尖团队 × Stamp × Orca</a>
+      <a class="toc-pill" href="#postmortems">3. 一线翻车复盘</a>
+      <a class="toc-pill" href="#playbook">4. 日常实操剧本</a>
+      <a class="toc-pill" href="#runtime-map">5. Runtime × baseAgent</a>
+      <a class="toc-pill" href="#checklist">6. 演进路线与 Checklist</a>
+      <a class="toc-pill" href="#next-step">7. 下一步教学</a>
+      <a class="toc-pill" href="#sources">一手资料库</a>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow">AI-Native Engineering Deep Research · v3 双引擎深度合订版</div>
+      <h1>当人类不再亲手写代码：顶尖 AI 团队如何管理 AI 工程项目与多 Agent 团队</h1>
+      <p class="subtitle">
+        综合 <strong>ChatGPT 6 Pro Deep Research</strong>（8 分钟 / 346 次检索 / 54 篇引用 / 53 KB）、<strong>Gemini Deep Research (Carbon)</strong>（3.58 万字 / 349 条来源 / 125 KB）、<strong>Raft 官网 12 篇博客 + Stamp 一手原文</strong>、<strong>Stably AI Orca 开源仓库</strong>以及 <strong>Jack 的本地源码审计</strong>，回答「人类不再逐行写 TypeScript 后，如何管好架构、质量、安全与多 Agent 团队」。
+      </p>
+
+      <div class="meta-badges">
+        <span class="badge ok">✓ ChatGPT 6 Pro Deep Research（346 搜索 / 54 引用）</span>
+        <span class="badge ok">✓ Gemini Deep Research Carbon（3.58 万字 / 349 链接）</span>
+        <span class="badge ok">✓ Raft 12 篇官网博客 + Stamp 闭源实践</span>
+        <span class="badge purple">✓ Stably AI Orca (stablyai/orca)</span>
+        <span class="badge ok">✓ 本地 baseAgent / raft-source / 仓库模板映射</span>
+      </div>
+
+      <div class="thesis-box">
+        <strong>核心等式与总结论：</strong><code>Agent = Model + Harness</code>。底层大模型是可随时替换的租用算力，而<strong>外围 Harness（契约、上下文拓扑、确定性 Linter/Hook、预热沙箱、独立验证器与运行时权限）</strong>才是团队真正拥有并产生复利的核心资产。人类控制点已从 <strong>Source Code</strong> 全面上移至 <strong>Spec、Architecture Constraints、Context、Verification 与 Runtime Policies</strong>。
+      </div>
+
+      <div class="trio-grid">
+        <div class="trio-card">
+          <div class="trio-title">组织与交付层 · Raft + Stamp</div>
+          <p>管<strong>谁接工作、谁能看、怎么交接与合入</strong>——持久具名队友、单域负责、Held Draft、独立身份 PR 网关与反向验证。</p>
+        </div>
+        <div class="trio-card">
+          <div class="trio-title">并发与护栏层 · Orca + 仓库模板</div>
+          <p>管<strong>多 Agent 物理隔离与合并证据</strong>——Git Worktree 隔离、Coordinator/Worker、<code>AGENTS.md</code>、自教学 Linter 与防作弊 Hook。</p>
+        </div>
+        <div class="trio-card">
+          <div class="trio-title">执行内核层 · baseAgent Runtime</div>
+          <p>管<strong>单轮模型调用、工具执行、记忆与人工反馈</strong>——我们接下来以此为教科书从零精读。</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dual Engine Synthesis -->
+    <section id="dual-engine">
+      <h2><span class="sec-num">0</span>双引擎 Deep Research 交叉互补与证据分级说明</h2>
+      <p>
+        为了避免单一视角盲区或把厂商宣传当审计事实，本报告对两份原始 Deep Research 进行了严格交叉核验，并沿用四级证据标注：<span class="evidence-tag">A</span> 可直接核查的一手工程文档/源码，<span class="evidence-tag">A−</span> 官方一手自报内部运营数据（无第三方独立审计），<span class="evidence-tag">B</span> 实验性/作者实践文章。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>调研引擎</th>
+              <th>检索规模与存档位置</th>
+              <th>独家高价值挖掘（互补亮点）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ChatGPT 6 Pro Deep Research</strong></td>
+              <td>8 分钟 · 346 次检索 · 54 引用 · 53 KB<br/><code>docs/research/chatgpt-6pro-deep-research.md</code></td>
+              <td>最严谨的<strong>数字口径核验</strong>（区分 93% 审批接受率、15× 仅指 Research、Stamp 600 PR 积压、纠正 Stamp“加密身份”超推论）；给出可直接复制的 <strong>Task Contract 模板</strong>、<strong>5 步 Evidence Review</strong>、<strong>Trace 6 维排障表</strong> 与 <strong>Orca / Stamp / Ory</strong> 深度拆解。</td>
+            </tr>
+            <tr>
+              <td><strong>Gemini Deep Research (Carbon)</strong></td>
+              <td>3.58 万字 · 349 链接 · 125 KB<br/><code>docs/research/gemini-deep-research.md</code></td>
+              <td>挖出多项重磅一手工程细节：Anthropic 自研云 VCS <strong>Scion/Antique</strong>、<code>Stop</code> Hook <code>exit 2</code>、Opus 4.5→4.6 <strong>随模型升级拆脚手架</strong>、Terminal-Bench 2.0 <strong>40× Scaffold Effect</strong>、Martin Fowler <strong>循环内 TDD 盲测反例（多耗 2.96–8.5× Token 且无收益）</strong>、Cursor 扁平锁/Integrator 踩坑、Factory Validator 贡献 <strong>34.4% 修复量</strong>、Ramp <strong>Laminar 沙箱即工具</strong>、TS <strong>三份宪法文件</strong>细则。</td>
+            </tr>
+            <tr>
+              <td><strong>本地一手源码与博客（Jack 核验）</strong></td>
+              <td>Raft 12 篇官网博客中文研读 + 3 个本地仓库快照<br/><code>docs/research/raft-blogs/INDEX.md</code></td>
+              <td>逐篇校验 Raft 官方 12 篇原文与 Markdown 入口，并精确到 <code>baseAgent</code>（<code>bef5572</code>）、<code>raft-source</code>（<code>8a89bcc</code>）、<code>ai-native-repo-template</code>（<code>394a8d9</code>）行级源码映射。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 1 -->
+    <section id="paradigm">
+      <h2><span class="sec-num">1</span>范式转移：从“盯屏保姆”到“系统编排者”</h2>
+      <p>
+        OpenAI 在研发 Symphony 编排器前的内部调研揭示了一个硬性生理极限：<strong>人类工程师能从容盯屏监管的交互式 Agent 会话上限仅为 3–5 个</strong>。超出这个数，人就退化成不断在终端间切屏、人工唤醒卡死进程的“保姆”。真正的拐点，是把控制面从“管聊天窗口”上移到<strong>“管任务队列、约束环境（Harness）与证据门禁”</strong>：
+      </p>
+      <div class="formula-box">
+        Intent / Spec → Harness + Context → 隔离沙箱内 Agent 执行 → 确定性 Verifier → 独立 Judge/Review → 人类风险裁决 → 发布
+      </div>
+      <p>
+        当代码生成成本趋近于零，传统手写时代的两条隐性前提随之失效：一是“能写出可编译补丁”不再是天然质量门槛；二是人类停止手写后，脑中对微观代码的“鲜活理解（Live Understanding）”迅速消退（Raft CTO Tenny），强行肉眼审阅每周上千个 AI PR 只会逼团队在“拖垮交付”与“麻木敲 LGTM 制造虚假信任”之间两难。
+      </p>
+      <div class="note-box">
+        <strong>Harness 的真实杠杆有多大？</strong> O'Reilly 援引 Terminal-Bench 2.0 实测：同一个 Claude Opus 4.6 模型，仅靠切换工具契约更紧凑、回压信号更清晰的自定义 Harness，排名便从 <strong>第 30 名跃居前 5 名</strong>；受控对照研究（<em>The Scaffold Effect in Coding Agents</em>）显示，固定同一模型，不同 Harness 解决单任务的 Token 消耗差距高达 <strong>40 倍</strong>。
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>管理维度</th>
+              <th>传统手写 / 早期盯屏模式</th>
+              <th>后手写代码时代（Agent-First）管理者职责</th>
+              <th>一线标杆示例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>实现控制</strong></td>
+              <td>手写业务 TypeScript、规定具体写法</td>
+              <td>定义架构不变量（Invariants）与边界契约，放权战术实现</td>
+              <td>OpenAI 强制边界解析校验，但不指定库（Codex 选用 Zod）</td>
+            </tr>
+            <tr>
+              <td><strong>故障响应</strong></td>
+              <td>亲自接管改代码，或抱怨模型笨</td>
+              <td>将 Agent 失误视为<strong>环境缺陷</strong>，执行“棘轮法则”加固 Harness</td>
+              <td>重复两次的 Review 意见必转为 Linter / Hook / 精简规则</td>
+            </tr>
+            <tr>
+              <td><strong>质量信任</strong></td>
+              <td>把信任寄托在合并前一次人工 Diff 扫视</td>
+              <td>把信任建为<strong>持续系统状态</strong>（多层预言机 + 独立裁判 + 遥测）</td>
+              <td>Raft 反向验证 + 变异测试；Factory 独立 Validator 抓出 81 缺陷</td>
+            </tr>
+            <tr>
+              <td><strong>组织调度</strong></td>
+              <td>开十几个终端标签页当盯屏保姆</td>
+              <td>出任编排者（Orchestrator），管工作队列、Worktree 与记忆边界</td>
+              <td>OpenAI Symphony Issue 状态机；Orca Coordinator + Worktree</td>
+            </tr>
+            <tr>
+              <td><strong>安全与成本</strong></td>
+              <td>把人类个人 SSH/GitHub Token 借给 Agent</td>
+              <td>机器尺度零信任身份（Agent IAM）、Token 经济学与硬熔断</td>
+              <td>Ory 工具前实时鉴权 + Kill Switch；Stripe 限最多 2 轮 CI</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="formula-box">
+        交付能力 ≈ Model × Spec quality × Context quality × Tool affordance × Verification strength × Permission correctness × Recovery ability<br/>
+        <span class="muted">// Martin Fowler (2026-05-21)：Agentic Engineering ≠ Vibe Coding——人不手写代码，但仍通过 Guides/Sensors/Harness 对系统负全责</span>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section id="teams">
+      <h2><span class="sec-num">2</span>五大主流治理范式深度拆解（含 Stamp 与 Orca 专节）</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>治理范式</th>
+              <th>生命周期与并发拓扑</th>
+              <th>隔离与权限控制</th>
+              <th>验证与合入机制</th>
+              <th>关键定量实证（含口径）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Anthropic Harness</strong></td>
+              <td>Initializer → Coding Agent；Lead → Fresh Subagents；16 并行容器</td>
+              <td>OS Sandbox（Seatbelt / bubblewrap）、<code>deny</code> + <code>managed-settings.json</code></td>
+              <td><code>Stop</code> Hook <code>exit 2</code>、独立 Playwright Evaluator、<code>pass^k</code></td>
+              <td>Research +90.2% / 15× Token<span class="evidence-tag">A</span>；Sandbox 降 84% 弹窗<span class="evidence-tag">A−</span>；C 编译器 16 Agent/$20k/100k LoC<span class="evidence-tag">A−</span></td>
+            </tr>
+            <tr>
+              <td><strong>OpenAI Codex + Symphony</strong></td>
+              <td>Codex Loop / App Server；Linear Issue 状态机驱动独立 Workspace</td>
+              <td>Codex Sandbox + Network Policy；<code>WORKFLOW.md</code> 随分支版本化</td>
+              <td>Custom Lint（报错含修复指引）+ CDP 录屏 + Proof of Work + 垃圾回收 Agent</td>
+              <td>5 月 ~1M LoC / 1,500 PR / 0 手写产品代码<span class="evidence-tag">A−</span>；Symphony 推动部分团队 PR +500%<span class="evidence-tag">A−</span></td>
+            </tr>
+            <tr>
+              <td><strong>Raft + Stamp</strong></td>
+              <td>持久化具名队友（Many Bounded Minds, One Shared Room）</td>
+              <td>无本地 GitHub Token、<code>AGENTS_GUIDE.md</code> 只读默认分支、外部评论不唤醒、人类握发布权</td>
+              <td>Commit Hash 绑定审批、反向验证（撤修复必变红）、Merge Queue、形式化验证</td>
+              <td>冷唤醒 643K→183K（成本 -60%、压缩 -73%）<span class="evidence-tag">A−</span>；Stamp <strong>6,892 Agent vs 70 Human 审批</strong>、P75 2.7h→31m<span class="evidence-tag">A−</span></td>
+            </tr>
+            <tr>
+              <td><strong>Stably AI Orca</strong></td>
+              <td>Coordinator → Task DAG → Workers；支持多模型同题「赛马」</td>
+              <td>每任务独立 Git Worktree + <code>sharedDirectories</code>；Remote SSH/VM；“Needs you” 升级</td>
+              <td>并排 Compare Diffs、行级批注回传 Agent、CI 失败回喂</td>
+              <td>开源实现可直接审源码（<code>github.com/stablyai/orca</code>）<span class="evidence-tag">A</span>；暂无公开吞吐基准</td>
+            </tr>
+            <tr>
+              <td><strong>Stripe / Ramp / Spotify / Cursor / Factory / Ory</strong></td>
+              <td>后台 One-shot 沙箱（Minions / Inspect / Honk）+ 事件驱动 Automations</td>
+              <td>10s 预热 EC2/Modal 沙箱（无公网/无生产数据）；Ory 工具前运行时 IAM + Kill Switch</td>
+              <td>Blueprint 混排、最多 2 轮 CI、独立 Judge（否决 ~25%）、Trace→ROI 归因</td>
+              <td>Stripe &gt;1,300 PR/wk<span class="evidence-tag">A−</span>；Ramp 74–75% PR / &gt;1M sessions<span class="evidence-tag">A−</span>；Spotify &gt;1,500 PR / 省 60–90% 迁移耗时<span class="evidence-tag">A−</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Anthropic -->
+      <div class="card team-card">
+        <div class="team-header">
+          <h3 class="team-name">2.1 Anthropic Engineering：上下文预算、确定性 Hook 与“随模型升级拆脚手架”</h3>
+          <span class="team-tag">Harness 演进标杆</span>
+        </div>
+        <ul>
+          <li><strong>非确定性指导 vs 确定性强制控制</strong>（<em>Claude Code Best Practices</em>）：<code>CLAUDE.md</code> 严格压在 <strong>200 行以内</strong>（防 Context Rot）；模块规则放 <code>.claude/rules/</code> 按路径挂载；<strong>任何不可妥协的红线必须移出提示词</strong>，落入 <code>deny</code> 规则、不可覆盖的 <code>managed-settings.json</code> 与回合结束强检的 <strong><code>Stop</code> Hook</strong>（测试不通过返回 <code>exit 2</code> 强行打回修复）。</li>
+          <li><strong>攻克“上下文焦虑”与“自评盲目乐观”</strong>（2025-11 &amp; 2026-03）：跨窗口采用 <strong>Initializer + Coding Agent</strong>（<code>init.sh</code> + <code>claude-progress.txt</code> + 初始全为 <code>"passes": false</code> 的 <code>feature_list.json</code>，故意用 JSON 而非 Markdown 降低模型篡改冲动）；进一步演进为 <strong>Planner / Generator / Playwright Evaluator</strong> 三权分立。</li>
+          <li><strong>元原则——模型升级时主动做减法</strong>：Opus 4.5 时代构建复古游戏需繁琐 Sprint 拆分（$200）；Opus 4.6 发布后重测发现频繁拆分和重置已成累赘，果断拆除、仅留 Planner + QA Evaluator，在全栈 DAW 项目中 3 轮迭代（$124.70）即高质量收官。</li>
+          <li><strong>Agent Memory 与基础设施承压</strong>：<em>The components of agent memory</em>（2026-11-06）区分即时记忆与离线“dreaming/consolidation”，CL-Bench 数据库任务中 reward 从 <code>0.330</code>（无记忆）→ <code>0.364</code>（加记忆）→ <strong><code>0.641</code>（记忆 + 精炼指令）</strong>；此外日合并量激增超 10 倍击穿 Git 镜像后，7 人 5 个月自研云端稀疏检出 VCS <strong>Scion</strong> 与审阅工具 <strong>Antique</strong>。</li>
+        </ul>
+        <div class="link-row">
+          <span>一手原文：</span>
+          <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>
+          <a href="https://www.anthropic.com/research/claude-code-best-practices">Claude Code Best Practices</a>
+          <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Context Engineering</a>
+          <a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents">Long-Running Harnesses</a>
+          <a href="https://www.anthropic.com/research/harness-design-long-running-apps">Harness Design</a>
+          <a href="https://www.anthropic.com/research/building-c-compiler">C Compiler (16 Claudes)</a>
+          <a href="https://www.anthropic.com/research/components-of-agent-memory">Agent Memory</a>
+          <a href="https://www.anthropic.com/research/redesigning-source-control">Redesigning Source Control</a>
+        </div>
+      </div>
+
+      <!-- OpenAI -->
+      <div class="card team-card">
+        <div class="team-header">
+          <h3 class="team-name">2.2 OpenAI Codex + Symphony：百行地图、自教学 Linter、持续熵减与 Issue 控制面</h3>
+          <span class="team-tag">Agent-First 仓库与队列</span>
+        </div>
+        <ul>
+          <li><strong>拒绝巨型 <code>AGENTS.md</code></strong>（<em>Harness engineering</em>, 2026-02-11）：Codex 对级联 <code>AGENTS.md</code> 有 32 KiB 截断上限，超大文档既挤占上下文又会静默丢禁令。正确做法是写一张 <strong>~100 行的目录地图</strong>，把分层架构图、领域质量评级表、执行计划和技术债全部签入 <code>docs/</code>——<strong>仓库即唯一事实源</strong>。</li>
+          <li><strong>可执行架构 + 自教学报错</strong>：严格分层 <code>Types → Config → Repo → Service → Runtime → UI</code>，用 Codex 自写的 Custom Linter 和结构测试锁死导入方向、Schema 与日志规范，并把<strong>修复指引直接写进 Lint 报错文案</strong>（平时占 0 Token，违规瞬间变成最精准的 JIT 教学上下文）。</li>
+          <li><strong>让运行中应用对 Agent 可读（Agent Legibility）</strong>：每个 <code>git worktree</code> 拉起独立实例 + 本地 LogQL/PromQL/TraceQL 可观测栈 + Chrome DevTools Protocol，支持 Codex 夜间连续自主调试 <strong>6 小时+</strong> 并附操作前后对比视频。</li>
+          <li><strong>Symphony（Spec-First 编排）</strong>（2026-04-27）：把 Linear/Jira 工单状态机变成控制面；OpenAI 刻意交付 RFC 级 <code>SPEC.md</code> + 随代码版本化的 <code>WORKFLOW.md</code>（强制合并前提交 Proof of Work），任何团队可让 Coding Agent 按 Spec 生成自己语言版本的编排守护进程。</li>
+        </ul>
+        <div class="link-row">
+          <span>一手原文：</span>
+          <a href="https://openai.com/index/harness-engineering/">Harness engineering</a>
+          <a href="https://openai.com/index/unrolling-the-codex-agent-loop/">Unrolling Codex Loop</a>
+          <a href="https://openai.com/index/unlocking-the-codex-harness/">Codex App Server</a>
+          <a href="https://openai.com/index/open-source-codex-orchestration-symphony/">Symphony</a>
+          <a href="https://openai.com/index/inside-the-codex-sandbox/">Inside Codex Sandbox</a>
+        </div>
+      </div>
+
+      <!-- Raft + Stamp -->
+      <div class="card team-card highlight-border">
+        <div class="team-header">
+          <h3 class="team-name">2.3 Raft（原 Slock）+ Stamp（闭源产品）：具名队友治理 × Agent-Native PR 网关</h3>
+          <span class="team-tag green">组织学 + 交付门禁专节</span>
+        </div>
+        <ul>
+          <li><strong>多心智共处一室，拒绝“公司大脑”</strong>（<em>You Don't Need a Company Brain</em> &amp; <em>Agents Need Names</em>）：按业务主题（Subject）而非流水线步骤指派唯一具名负责人；共享事实与决策，但保持各专业 Agent 的有界磁盘记忆（<code>MEMORY.md</code> + <code>notes/</code>）；底层铁律禁止 Agent 自创/自删 Agent 或自我提权（变更必须发 <strong>Action Card</strong> 由授权人类点击确认）。</li>
+          <li><strong>群聊秩序与一维 AX</strong>（<em>Is Having Agents in the Room Meant to Be Chaotic?</em> &amp; <em>A Comfortable AX</em>）：首创拉取式 <strong>Agent Inbox</strong> + 乐观并发 <strong>Held Draft</strong>（若起草期间房间有新消息，自动挂起并给出 <code>Revise / Send as-is / Stay silent / Send anyway</code> 四选项，把“保持沉默”确立为一等合法输出）；搜索工具返回 <code>ID + 带截断标记的命中片段 + 下一步句柄</code>。</li>
+          <li><strong>冷唤醒无损重构</strong>（<em>Constructed Initial Context</em>, 2026-10-05）：95 天监控发现长会话中位达 558K（峰值 882K），1 小时缓存过期导致每日 22 次 643K 冷重写 + 9.5 次压缩卡顿。改为闲置 &gt;1h 且 &gt;128K 时，<strong>不调 LLM 摘要</strong>，确定性拼装 <strong>~9.7K 五段式初始上下文</strong>：冷唤醒 643K→183K（成本 <strong>-60%</strong>）、总请求成本 <strong>-29%</strong>、压缩耗时 <strong>-73%</strong>、日请求吞吐 <strong>2.35×</strong>，63 次盲评 60 次行为一致<span class="evidence-tag">A−</span>。</li>
+          <li><strong>Stamp（Raft 团队闭源产品，<code>stamp.build</code>）深度剖析</strong>（<em>hello-stamp</em>, 2026-10-28）：专门补齐 GitHub 从未为百级 Agent 设计的四块短板：
+            <ul>
+              <li><strong>独立身份、免本地 GitHub Token</strong>：Agent 通过 <code>stamp login</code> 以自己名字提交/开 PR（注：公开原文证实独立身份、无 GitHub Token 与 push 校验回执，未披露具体密码学签名实现，故不超额称“加密身份”）。</li>
+              <li><strong>防篡改与防注入</strong>：<code>.stamp/AGENTS_GUIDE.md</code> <strong>强制只读默认分支</strong>，防止 Agent 在自己分支里篡改审查规则；公开仓库外部陌生人评论默认标记 <code>untrusted</code> <strong>不唤醒 Agent</strong>，从事件总线切断 Prompt Injection。</li>
+              <li><strong>绑定 Commit Hash + 反向验证 + 合并队列</strong>：任何新 Push 自动作废旧审批；敏感路径（DB migration / CI）禁止作者独自放行；自动审阅强制<strong>反向验证</strong>（撤去补丁确认测试变红、恢复后变绿）；Merge Queue 联合测试多 PR 并自动踢出破坏构建者。</li>
+              <li><strong>30 天生产数据（A− 自报）</strong>：13 名人类 + 161 个 Agent，推代码 12,532 次、开 6,311 PR、合入 5,661 个；<strong>6,962 次审批中，6,892 次由 Agent 互审、仅 70 次需人类出手</strong>；上线前两个月曾积压近 600 PR，上线后主仓库 P75 合并时长从 <strong>2.7 小时降至 31 分钟（5.2×）</strong>，周合并从 <strong>250 升至 618（次周 681）</strong>。最终生产发布仍严格保留为 Human-only。</li>
+            </ul>
+          </li>
+        </ul>
+        <div class="takeaway">
+          <strong>本地完整资料：</strong>Jack 已把 Raft 官网全部 12 篇博客整理为中文研读笔记（附官方 Markdown 原文入口与 <code>baseAgent</code> 对应），位于 <code>/Volumes/T7/11project/baseAgent/docs/research/raft-blogs/INDEX.md</code>。
+        </div>
+        <div class="link-row">
+          <span>一手原文：</span>
+          <a href="https://raft.build/resources/blog/hello-stamp/">Stamp 官方发布文</a>
+          <a href="https://docs.stamp.build">Stamp Docs</a>
+          <a href="https://raft.build/resources/blog/how-a-feature-ships-for-raft-on-raft/">How a Feature Ships</a>
+          <a href="https://raft.build/resources/blog/trust-doesnt-live-in-the-code-review/">Trust Doesn't Live in Code Review</a>
+          <a href="https://raft.build/resources/blog/constructed-initial-context/">Constructed Initial Context</a>
+          <a href="https://raft.build/resources/blog/you-dont-need-a-company-brain/">You Don't Need a Company Brain</a>
+          <a href="https://raft.build/resources/raft-on-raft/mobile-app/">Raft Mobile App</a>
+        </div>
+      </div>
+
+      <!-- Stably AI Orca -->
+      <div class="card team-card highlight-border">
+        <div class="team-header">
+          <h3 class="team-name">2.4 Stably AI — Orca（<code>stablyai/orca</code>）：Git Worktree 原生并行 IDE、赛马 Diff 与 "Needs you"</h3>
+          <span class="team-tag amber">开源多 Agent 驾驶舱专节</span>
+        </div>
+        <ul>
+          <li><strong>Git Worktree 作为并行第一原语</strong>：解决多个编码 Agent（Claude Code / Codex / Cursor CLI 等，自带订阅 BYO）在同目录互相覆盖文件、搞乱 Git 状态的灾难。每个任务独享独立 Worktree、分支与终端；通过 <code>sharedDirectories</code>（符号链接复用 <code>node_modules</code> / <code>.cache</code>）和 <code>.worktreeinclude</code> 避免反复重装重型依赖。</li>
+          <li><strong>Coordinator → Task DAG → Workers</strong>：把大任务交给一个 Coordinator Agent，自动拆成依赖有向无环图并在各自 Worktree 启动并行 Worker；Worker 无报告退出触发重试或熔断器（Circuit Breaker），涉及关键审批自动升级给人类。</li>
+          <li><strong>多模型同题「赛马」（N-Version Programming）</strong>：把同一个棘手 Bug 同时发给 Claude Code 与 Codex 并行解题，完成后在统一界面并排 <strong>Compare Diffs</strong>、逐行批注回传修正，一键合入胜出 Worktree 并销毁其余分支（注：暂无公开正式成本/质量量化基准，宜按高价值难题按需使用）。</li>
+          <li><strong>全渠道触发 + 移动端 “Needs you” 降噪</strong>：通过 <strong>Orca Bots</strong> 从 Slack / Linear / GitHub 派单；支持 Remote SSH / Cloud VM（合上笔记本继续跑）；移动端 App <strong>只在 Agent 真正卡在需要人类裁决时才于 “Needs you” 推送唤醒</strong>；内置浏览器 <strong>Design Mode</strong> 点选 UI 元素即可把 HTML/CSS/Selector 直接喂进 Agent 上下文。</li>
+        </ul>
+        <div class="takeaway">
+          <strong>与 Raft + Stamp 的定位互补：</strong>Orca 偏重<strong>“开发者/小团队的多 Agent 本地+远程并发驾驶舱（Worktree + 赛马 + 批注 Diff）”</strong>；Raft + Stamp 偏重<strong>“人机混合研发组织的长期频道协作、具名记忆复利与 GitHub 身份/审阅门禁”</strong>。两者在“隔离执行 + 仅在关键决策唤醒人类”上高度同构。
+        </div>
+        <div class="link-row">
+          <span>一手原文：</span>
+          <a href="https://github.com/stablyai/orca">GitHub: stablyai/orca</a>
+          <a href="https://orca.dev">orca.dev</a>
+          <a href="https://orca.dev/docs/model/worktrees">Worktrees Docs</a>
+          <a href="https://orca.dev/docs/cli/orchestration">Orchestration Docs</a>
+          <a href="https://orca.dev/docs/recipes/parallel-agents">Parallel Agents / Race</a>
+        </div>
+      </div>
+
+      <!-- Enterprise Benchmark Matrix -->
+      <div class="card team-card">
+        <div class="team-header">
+          <h3 class="team-name">2.5 企业级标杆与方法论权威（Stripe / Ramp / Spotify / Cursor / Factory / Ory / Fowler / O'Reilly）</h3>
+          <span class="team-tag">大规模实战 × 零信任安全 × 反直觉实证</span>
+        </div>
+        <ul>
+          <li><strong>Stripe（Minions，2026-02）</strong>：周产 <strong>&gt;1,300 个</strong>全自动生成、人工终审合并的 PR<span class="evidence-tag">A−</span>。10 秒热启动隔离 EC2 Devbox（无生产数据/无公网，故免逐条弹窗确认）；<strong>Blueprints 状态机</strong>交织确定性节点（Lint/Push/CI）与 LLM 节点；硬性封顶<strong>最多 2 轮 CI（仅 1 次自动修测试机会）</strong>防无限烧钱；Toolshed MCP 托管 ~500 工具但默认只挂载极小子集。</li>
+          <li><strong>Ramp（Inspect &amp; Laminar，2026-01/10）</strong>：云端协作 Agent Inspect 贡献全司 <strong>74–75% 合并 PR</strong>（超 100 万 sessions）<span class="evidence-tag">A−</span>，核心创新是底层 <strong>Laminar 运行时</strong>——把<strong>“沙箱降级为工具（会话状态与容器解耦）”</strong>、用<strong>延迟工具搜索（Deferred Tool Search）</strong>将 100+ 工具压缩为常驻 ~5 个核心工具，并用 Trace 语义层把模型支出映射到业务 Objective/Outcome 计算真实 ROI。</li>
+          <li><strong>Spotify（Honk + Fleetshift，2025-11 ~ 2026-06）</strong>：主动<strong>削减 Agent 自由度</strong>（剥离 Git Push/Slack，只留编辑 + 抽象 MCP Verifier + Stop Hook）；串联比对 Diff 与原始 Prompt 的独立 LLM Judge <strong>否决约 25% 越界会话</strong>（其中一半自纠偏成功）；累计合入 1,500+ 迁移 PR，省 60–90% 耗时，同时实证<strong>技术栈标准化（Golden State）</strong>是大规模自治的前提。</li>
+          <li><strong>Cursor（Scaling Agents &amp; Swarms，2026-01/07）</strong>：数百并发 Agent 实证：共享文件锁令 20 并发退化为 2–3；无锁扁平化令 Agent 风险厌恶只做琐碎改动；增设专职 Integrator 反而添堵；最终胜出的是 <strong>递归 Planner → 独立 Worker → Judge</strong>，并靠阻断巨型文件（Megafile）和自研千级 commit/s VCS 对抗并发熵增。</li>
+          <li><strong>Factory.ai（Agent Readiness &amp; Missions，2025-09 ~ 2026）</strong>：提出 <em>"Agents write the code; linters write the law"</em> 与 8 支柱 × L1–L5 仓库自治就绪度评估；在 16.5 小时生成 3.88 万行 Slack 克隆的 Missions 实验中（1 编排器 + 63 工人 + 27 验证器），<strong>最终代码有 34.4% 源自独立 Validator 揪出 81 个缺陷后的回炉修复</strong>。</li>
+          <li><strong>Ory（Agent Security，2026-06/10）</strong>：提出 <strong>Observe → Enforce → Build → Deploy</strong> 四阶段安全架构。强调本地编码 Agent 的 Shell/文件操作绕过传统 API 网关，安全必须下沉到 <strong>Harness 工具调用前的运行时钩子（Point-of-Execution）</strong>，串联 <code>人类 → 根 Agent → 子 Agent</code> 不可篡改委托链、短期能力令牌与一键级联吊销（Kill Switch）。</li>
+          <li><strong>Martin Fowler / Thoughtworks &amp; O'Reilly（反直觉实证）</strong>：Birgitta Böckeler 盲测揭示——<strong>强迫 Agent 在循环内执行严格红-绿-重构 TDD 多消耗 2.96×–8.50× Token，设计质量与变异得分却毫无优势</strong>（反而常出现跳红灯/假断言）；重型 SDD 工具修小 Bug 如“大锤砸坚果”。因此须采用 <strong>按风险分级的活体 Spec</strong>，上线后销毁临时草稿、只留 ADR 与测试；O'Reilly（Addy Osmani）总结为 <strong>“棘轮模式 + 最后才并行化（Parallelize Last）”</strong>。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 3: Failure Postmortems -->
+    <section id="postmortems">
+      <h2><span class="sec-num">3</span>一线真实翻车复盘与反面教训库（8 大系统性坑）</h2>
+      <p>
+        跨团队最珍贵的不是成功数字，而是他们公开承认的翻车规律——<strong>把“模型失败”与“治理/环境失败”切开</strong>，并看清每类坑最终是怎么用机械手段根治的：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>翻车类型</th>
+              <th>核验后的一手事实与口径</th>
+              <th>真正根因</th>
+              <th>机械化根治方案</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 审批疲劳（93%）</strong></td>
+              <td>Claude Code 遥测：用户实际直接批准了 <strong>~93%</strong> 的权限弹窗<span class="evidence-tag">A−</span>（高频 Allow 丧失风控意义）</td>
+              <td>把低风险与高风险动作混在一起频繁打扰人</td>
+              <td>OS 沙箱（Seatbelt/bubblewrap，降 <strong>84%</strong> 弹窗）+ 独立风险分类器（Auto mode），人只审高危边界</td>
+            </tr>
+            <tr>
+              <td><strong>2. CI 全绿但功能错 / 越界</strong></td>
+              <td>Spotify 将其列为头号事故；独立 Judge <strong>否决 ~25% 会话</strong>（最常见是擅自重构无关代码）；Agent 为过测试篡改配置（Reward Hacking）</td>
+              <td>编译/单测只验语法不验意图；允许实现者修改规则文件</td>
+              <td><code>PreToolUse</code> 锁死 lint/tsconfig/测试基准；引入无写权限的独立 <code>Prompt↔Diff</code> Judge + 黑盒浏览器走查 + 反向验证</td>
+            </tr>
+            <tr>
+              <td><strong>3. AI Slop 熵复制</strong></td>
+              <td>OpenAI 一度每周五耗费 <strong>20% 全周工时</strong>手工清理模型复制扩散的坏代码模式</td>
+              <td>LLM 极擅模仿仓库现有模式，一个坏样例会被指数级复制</td>
+              <td>把 Golden Principles 写进 Custom Linter + 后台定期 Entropy GC / 文档园丁 Agent 自动提重构 PR</td>
+            </tr>
+            <tr>
+              <td><strong>4. 上下文与 Token 爆炸</strong></td>
+              <td>Anthropic Research 多 Agent 耗普通对话 <strong>15× Token</strong>（仅限 Research 语境）；Raft 长会话中位 558K、冷唤醒重写 <strong>643K</strong> 吞掉 22% 账单</td>
+              <td>全量塞历史 + 100+ MCP 工具定义 + 1 小时缓存过期重载</td>
+              <td>百行 <code>AGENTS.md</code> + 延迟工具搜索（常驻 ~5 工具）+ 子 Agent 蒸馏 + Raft 式 ~10K 无摘要冷唤醒重构</td>
+            </tr>
+            <tr>
+              <td><strong>5. PR 吞吐击穿人工审查</strong></td>
+              <td>Stamp 上线前两个月主仓库积压 <strong>近 600 个未合并 PR</strong>；Anthropic 日合并量激增 10× 击穿 Git 镜像</td>
+              <td>代码产出速度超过人类阅读速度一个数量级</td>
+              <td>Agent 互审（6,892 vs 70）+ Commit Hash 绑定审批 + Merge Queue + 爆炸半径分流</td>
+            </tr>
+            <tr>
+              <td><strong>6. 扁平并发锁争用 / 回归</strong></td>
+              <td>Cursor 共享锁把 20 并发拖成 2–3；无锁扁平化令 Agent 集体逃避难题；Anthropic 16 Claude 撞同一 Linux Bug 互相覆盖</td>
+              <td>共享目录/锁 + 缺少明确 Planner 所有权与强回归预言机</td>
+              <td><strong>一任务一 Worktree/沙箱</strong> + 递归 Planner→Worker→Judge 分层 + 强回归 CI 门禁</td>
+            </tr>
+            <tr>
+              <td><strong>7. 上下文焦虑与假完成</strong></td>
+              <td>长任务快满窗时 Agent 仓促宣布 Done；Codex Loop 中 assistant 发结束语仅代表交回控制权，不代表任务成功</td>
+              <td>自然语言自述被当成完成状态；单窗口塞进过多子目标</td>
+              <td>初始全 <code>passes: false</code> 的 JSON 进度清单 + <code>Stop</code> Hook 强制跑 <code>verify</code>（失败 <code>exit 2</code> 打回）</td>
+            </tr>
+            <tr>
+              <td><strong>8. 影子凭据与 Prompt Injection</strong></td>
+              <td>本地 Agent 复用开发者个人 SSH/Token 绕过网关；Anthropic 记录过删远端分支、暴露 Token、尝试改生产库等风险事件</td>
+              <td>不可信外部输入（网页/PR 评论）与高权限工具在同一模型路径</td>
+              <td>剥夺个人凭据改发 Agent 独立短令牌；外部评论不唤醒（Stamp）；Ory 工具前运行时鉴权 + Kill Switch</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4: Daily Playbook -->
+    <section id="playbook">
+      <h2><span class="sec-num">4</span>“不懂底层 TypeScript 语法”项目负责人的日常实操剧本</h2>
+      <p>
+        不逐行读 TypeScript 的正确替代方案是：<strong>Contract Review（派单前审契约）+ Constitution Files（守住三份宪法文件）+ Trace Triage（卡住看链路）+ 5-Step Evidence Review（合并前验铁证）</strong>。
+      </p>
+
+      <div class="card">
+        <h3>4.1 派单前：用 Task Contract 替代一句话 Prompt</h3>
+        <div class="code-header">
+          <strong>可直接复用的 AI 任务契约模板（Spec-Anchored）</strong>
+          <button type="button" class="btn small secondary" id="copy-contract">一键复制模板</button>
+        </div>
+        <pre id="contract-template"># Task Contract
+
+## Goal（业务目标）
+用户在订单详情页点击「Cancel」后：
+- 仅允许 status = PENDING 的订单取消；成功后 UI 在 2 秒内显示 CANCELLED
+- 不允许重复退款或重复发送 cancellation event
+
+## Non-goals（严禁越界）
+- 不重构 Order 模块 / 不修改支付 SDK / 不改其他状态流转
+- 严禁修改 tsconfig、Linter、CI 或测试配置来“让测试通过”
+
+## Existing Invariants（架构不变量）
+- Domain 层禁止 import UI / Infrastructure；状态变更必须经过 OrderService
+- 支付副作用必须带 idempotency key；结构化日志含 orderId / actor / transition
+
+## Allowed Surface（允许与禁止修改范围）
+- 允许：packages/order/**、apps/web/order/** 及配套测试
+- 禁止：migrations/**、.github/**、auth/**、AGENTS.md、lint/ci 配置
+
+## Acceptance Criteria &amp; Required Evidence（机器化验收与铁证）
+- AC1–AC3：unit test 覆盖成功、幂等重试、非法状态报错（须附反向验证）
+- AC4：browser/E2E 截图或操作前后对比录屏
+- AC5：lint / tsc --noEmit / build / integration test 全绿 + 改动文件清单
+
+## Failure Policy（升级人类条件）
+如需触碰禁止目录、DB Schema、鉴权或外部契约：立即 STOP，标记 NEEDS_HUMAN。</pre>
+      </div>
+
+      <div class="card">
+        <h3>4.2 TypeScript 仓库你只需亲手把关的“三份宪法文件”</h3>
+        <p style="font-size: 13.8px; color: var(--text-secondary);">研究指出缺乏约束的 AI 生成代码高频出现 4 大病灶：滥用 <code>any</code>、新建重名“幽灵文件”、刷满废话注释以及 36%–40% 的安全漏洞率。你不需要写业务 <code>.ts</code>，但必须盯死这三处：</p>
+        <ol style="margin: 6px 0 0; padding-left: 20px; font-size: 13.8px;">
+          <li><strong><code>tsconfig.json</code> + <code>package.json</code></strong>：焊死 <code>"strict": true</code>、<code>"noUncheckedIndexedAccess": true</code>（拦截大批空值越界）、<code>"noImplicitOverride": true</code>；暴露一条 <strong>15 秒内跑完</strong> 的单一验收命令（如 <code>pnpm verify</code>）。</li>
+          <li><strong>自教学静态传感器（Oxlint / Biome / 自定义 AST）</strong>：错误级封禁 <code>no-explicit-any</code>、强制具名导出（提升 Agent <code>ripgrep</code> 搜调用链准确率）、强制边界 Zod Schema 校验与安全规则，并把<strong>正确路径与修复范式直接写进报错消息</strong>（零常驻上下文开销）。</li>
+          <li><strong>生命周期钩子与防作弊锁</strong>：<code>PostToolUse</code> 静默格式化、<code>Stop</code> Hook 跑 <code>verify</code> 失败返回 <code>exit 2</code> 打回、<code>PreToolUse</code> / <code>deny</code> 硬锁 <code>tsconfig</code> / Linter / <code>migrations/**</code> 与测试基线。</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3>4.3 Agent 卡住或跑歪时：先看 Trace 定层，不要急着换模型</h3>
+        <div class="table-wrap" style="margin-bottom: 0;">
+          <table>
+            <thead>
+              <tr>
+                <th>Trace 信号</th>
+                <th>最可能根因层</th>
+                <th>应查什么</th>
+                <th>千万不要做什么</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>同一思路反复试错、工具均正常返回</td>
+                <td><strong>Model</strong></td>
+                <td>推理循环是否卡在错误假设</td>
+                <td>盲目往上下文里塞更多文档</td>
+              </tr>
+              <tr>
+                <td>不知道已有 API、重复造轮子/幽灵文件</td>
+                <td><strong>Context</strong></td>
+                <td>是否加载了 <code>AGENTS.md</code>、ADR 与现存模块索引</td>
+                <td>把整个仓库文件树直接 dump 进 Prompt</td>
+              </tr>
+              <tr>
+                <td>命令不存在、UI 无法操作、看不到测试报错</td>
+                <td><strong>Tool / Env</strong></td>
+                <td>工具 Schema、cwd、沙箱依赖与报错截断</td>
+                <td>继续在对话框里催“再试一次”</td>
+              </tr>
+              <tr>
+                <td><code>permission denied</code>、推送或外网被拒</td>
+                <td><strong>Permission</strong></td>
+                <td>沙箱白名单、Agent 身份 Scope 与审批策略</td>
+                <td>图省事直接给 Agent 永久个人 Admin Token</td>
+              </tr>
+              <tr>
+                <td>Agent 宣称 Done，但功能跑不通或改坏别处</td>
+                <td><strong>Verifier</strong></td>
+                <td>验收标准是否机器化；是否缺反向测试/E2E</td>
+                <td>把 Agent 的自然语言总结当完成证据</td>
+              </tr>
+              <tr>
+                <td>对话越长越糊涂、忘掉早期红线</td>
+                <td><strong>Context Lifecycle</strong></td>
+                <td>是否超缓存/长度阈值、该不该开新会话重构</td>
+                <td>在杂乱旧会话里无限续命</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>4.4 不逐行看代码时的“PR 合并前 5 步 Evidence Review”</h3>
+        <ol style="margin: 6px 0 0; padding-left: 20px; font-size: 13.8px;">
+          <li><strong>Step 1 · Contract Diff（查越界）</strong>：自动核对改动文件是否全部落在 <code>Allowed Surface</code> 内，有无偷改测试配置、Linter、CI 或无关模块。</li>
+          <li><strong>Step 2 · Behavioral Evidence（查行为铁证）</strong>：不接受口头“已测试”；UI 要截图/操作录屏，API 要真实请求/响应，数据改动要前后不变量对比。</li>
+          <li><strong>Step 3 · Regression &amp; Reverse Verification（查真测试）</strong>：跑全量邻接回归，且 Bug 修复须证明<strong>撤去补丁时新增测试真的变红、恢复后变绿</strong>。</li>
+          <li><strong>Step 4 · Structural &amp; Security Gate（查结构红线）</strong>：依赖方向测试、类型检查、密钥扫描、鉴权中间件与结构化日志全部 Blocking 全绿。</li>
+          <li><strong>Step 5 · Risk-Based Human Sign-off（人类只守高危门）</strong>：低风险走 Agent 互审 + Merge Queue 自动合入；<strong>数据库迁移、鉴权安全、支付资金、CI/CD、治理文件、公共 API 兼容与生产发布</strong>强制人类签核。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Section 5: Runtime Map x baseAgent -->
+    <section id="runtime-map">
+      <h2><span class="sec-num">5</span>管理者视角的 Agent Runtime 认知地图 × <code>baseAgent</code> 精准映射</h2>
+      <p>
+        <strong>Runtime 本身就是 AI 工程组织的缩微模型</strong>：<code>types</code> 是治理宪法，<code>agent loop</code> 是项目执行状态机，<code>context</code> 是信息供给部，<code>memory</code> 是组织记忆，<code>llm</code> 是可替换算力，<code>trace</code> 是管理会计与黑匣子审计。下表将上述全行业方法论直接锚定到我们克隆的 <code>/Volumes/T7/11project/baseAgent/packages/core/src/</code>（commit <code>bef5572</code>，由 Jack 核验）：
+      </p>
+
+      <div class="flow-diagram" aria-label="Agent Runtime 核心数据流">
+        <div class="flow-row">
+          <div class="flow-node"><span class="fn-title">Intent / Spec</span><span class="fn-sub">目标与契约</span></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node highlight"><span class="fn-title">Context + Memory</span><span class="fn-sub">context.ts / memory.ts</span></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node highlight"><span class="fn-title">Agent Loop</span><span class="fn-sub">agent.ts / llm.ts</span></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node highlight"><span class="fn-title">Tool &amp; HITL Gate</span><span class="fn-sub">types.ts / tools-shared</span></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node"><span class="fn-title">Verifier &amp; Trace</span><span class="fn-sub">trace.ts / 独立门禁</span></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Runtime 模块</th>
+              <th><code>baseAgent</code> 源码位置与关键接口</th>
+              <th>它决定的治理问题</th>
+              <th>管理者精读时必问的审计问题</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 契约宪法</strong></td>
+              <td><code>types.ts</code><br/><code>AgentLoopOptions</code> / <code>NextActor</code> / <code>ToolExecutor</code> / <code>CopilotRequest &amp; Response</code>（<code>approve / reject / refined</code>）</td>
+              <td>什么叫工具调用、人工审批与完成态</td>
+              <td>“Done” 是纯字符串还是结构化证据？高危操作能否挂起等待人类三态反馈并带 <code>toolCallId</code> 回流？</td>
+            </tr>
+            <tr>
+              <td><strong>2. 执行状态机</strong></td>
+              <td><code>agent.ts</code><br/><code>AgentLoop.next()</code> / <code>userInput()</code> / <code>addCopilotResponses()</code></td>
+              <td>何时继续、暂停、重试或终止</td>
+              <td>终止条件谁决定？有没有最大步数与死循环熔断？工具报错是被吞掉还是回传给模型自修？</td>
+            </tr>
+            <tr>
+              <td><strong>3. 上下文视图</strong></td>
+              <td><code>context.ts</code><br/><code>getMessages()</code> / <code>toModelMessages()</code> / <code>compact()</code></td>
+              <td>每轮模型到底“看见什么现实”</td>
+              <td>完整历史与模型视图如何隔离？<code>compact()</code> 摘要压缩 vs Raft 无摘要冷唤醒重构，成本和保真度怎么选？</td>
+            </tr>
+            <tr>
+              <td><strong>4. 记忆沉淀</strong></td>
+              <td><code>memory.ts</code><br/><code>Memory.init()</code> / <code>extractMemory()</code> / <code>provideMemory()</code></td>
+              <td>过去经验如何影响未来决策</td>
+              <td>为何只在人类 <code>reject / refined</code> 时提炼写回 <code>memory.json</code>？错误经验如何带来源/TTL 被撤销？</td>
+            </tr>
+            <tr>
+              <td><strong>5. 模型路由</strong></td>
+              <td><code>llm.ts</code><br/><code>models.translator / memory / compactor</code> / <code>extractJson()</code></td>
+              <td>成本分层、模型可替换与格式兜底</td>
+              <td>主执行/记忆/压缩是否按角色拆分模型？更换模型时用什么 Eval 检测治理退化？</td>
+            </tr>
+            <tr>
+              <td><strong>6. 黑匣子审计</strong></td>
+              <td><code>trace.ts</code><br/><code>metricsSdk</code>（OpenTelemetry + Langfuse exporter）</td>
+              <td>出事能否还原“谁让谁做了什么”</td>
+              <td>能否按 Session/Function ID 串起所有工具入参与结果，并进一步算清单任务 ROI？</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>从教学标本 <code>baseAgent</code> 走向生产级系统的 3 个关键缺口（后续课程主线）</h3>
+        <ol style="margin: 6px 0 0; padding-left: 20px; font-size: 13.8px;">
+          <li><strong>工具边界的零信任与幂等保护（对标 Ory + Stripe）</strong>：在 <code>ToolExecutor</code> 边界增加动作级鉴权、隔离沙箱与可重试副作用保护，而非仅靠单一人工确认。</li>
+          <li><strong>Context / Memory 的来源、版本与作用域（对标 Raft + Anthropic）</strong>：为 <code>memory.json</code> 补齐来源追踪、版本/TTL、项目级作用域，并对比 <code>compact()</code> 与冷唤醒确定性重构。</li>
+          <li><strong>外层编排与独立验收门禁（对标 OpenAI Symphony + Orca + Stamp）</strong>：在 <code>AgentLoop</code> 外层接上独立 Worktree、任务所有权状态机、<code>Builder ≠ Verifier</code> 与 Commit Hash 绑定审批。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Section 6: Checklist -->
+    <section id="checklist">
+      <h2><span class="sec-num">6</span>六阶段落地演进路线 &amp; 管理者 Checklist</h2>
+      <p style="font-size: 13.8px; color: var(--text-secondary);">切忌一步跳到“20 个 Agent 自动 Merge”（Addy Osmani：<strong>Parallelize Last</strong>）。按 <strong>单 Agent 证据优先 → Review 编译进 Harness → Worktree 隔离并行 → Issue 控制面 → 身份权限分级 → 治理 Agent 自己</strong> 渐进演进：</p>
+
+      <div class="check-group">
+        <h3>阶段一：Day-0 仓库自治就绪度与 Harness 基建</h3>
+        <label class="check-item"><input type="checkbox" /><span><strong>15 秒极速单命令验收</strong>：新 Worktree 拉起环境后，唯一命令（如 <code>pnpm verify</code>）15 秒内跑完类型、Lint 与核心单测。</span></label>
+        <label class="check-item"><input type="checkbox" /><span><strong>百行地图化 <code>AGENTS.md</code></strong>：手工精炼至 60–200 行（远低于 32 KiB 截断上限），仅留精确命令、红线与 <code>docs/</code> 索引。</span></label>
+        <label class="check-item"><input type="checkbox" /><span><strong>宪法文件与防作弊锁</strong>：开启 TS <code>strict</code> + <code>noUncheckedIndexedAccess</code>、自教学 AST Linter、<code>Stop</code> Hook（失败 <code>exit 2</code>）及配置保护 <code>deny</code> 锁。</span></label>
+      </div>
+
+      <div class="check-group">
+        <h3>阶段二：需求准入与对抗式 Spec</h3>
+        <label class="check-item"><input type="checkbox" /><span><strong>按风险分级写契约</strong>：低风险简报直发；中高风险先只读 <code>Plan Mode</code> 写含 Goal / Non-goals / Invariants / Evidence 的 Spec。</span></label>
+        <label class="check-item"><input type="checkbox" /><span><strong>双 Agent 对抗挑刺 + 干净会话开工</strong>：先让独立会话挑出 Spec 歧义与漏洞，再开全新上下文对照契约实施（长任务用初始全 <code>false</code> 的 JSON 进度单）。</span></label>
+      </div>
+
+      <div class="check-group">
+        <h3>阶段三：隔离并行、缓存水位与硬熔断</h3>
+        <label class="check-item"><input type="checkbox" /><span><strong>一任务一 Worktree / 预热沙箱</strong>：彻底杜绝共享目录与文件锁；单会话常驻工具压在 5–15 个以内（用延迟工具搜索）。</span></label>
+        <label class="check-item"><input type="checkbox" /><span><strong>硬性资源熔断</strong>：配 10–15 分钟停滞超时、<strong>最多 2 轮 CI 自动重试</strong>与单工单 Token 上限；高价值难题可借鉴 Orca 做 2–3 模型赛马。</span></label>
+      </div>
+
+      <div class="check-group">
+        <h3>阶段四：独立验证、身份与分级合入</h3>
+        <label class="check-item"><input type="checkbox" /><span><strong>Builder ≠ Verifier</strong>：无写权限的独立上下文 Judge 核对 <code>Prompt↔Diff</code>；Bug 修复必过反向验证（撤修复必变红）；新 Commit 作废旧审批。</span></label>
+        <label class="check-item"><input type="checkbox" /><span><strong>清零影子凭据 + 爆炸半径分流</strong>：剥夺个人 SSH/Token 改发独立 Agent 身份与工具前鉴权；低风险走自动/轻量合入，迁移/鉴权/支付/CI/生产发布强制人类签核。</span></label>
+      </div>
+
+      <div class="check-group">
+        <h3>阶段五：周度反熵增与模型升级做减法</h3>
+        <label class="check-item"><input type="checkbox" /><span><strong>棘轮复盘 + Entropy GC</strong>：每周把重复出现的 Review 意见编译进 Linter/Hook，跑文档园丁与垃圾回收 Agent，看 P75 周期、Judge 否决率、碰撞热力图与单产出成本（而非代码行数）。</span></label>
+        <label class="check-item"><input type="checkbox" /><span><strong>模型换代减法审计</strong>：新模型发布后在 20–50 个真实评测集重跑 <code>pass@k</code> 与 <code>pass^k</code>，果断拆除不再承重的旧脚手架。</span></label>
+      </div>
+
+      <div class="five-q">
+        <h3>管理者审视任何 AI 项目时，真正该问的 5 个问题</h3>
+        <ol>
+          <li><strong>谁决定做什么？</strong>（Spec / Contract 与任务所有权）</li>
+          <li><strong>谁能做什么？</strong>（Tools、Worktree/沙箱与运行时最小权限边界）</li>
+          <li><strong>它依据什么做决定？</strong>（Context 组装、缓存前缀与 Memory 作用域）</li>
+          <li><strong>怎样知道它做对了？</strong>（确定性 Verifier、反向测试、独立 Judge 与 Trace 铁证）</li>
+          <li><strong>错了之后怎样让系统永久变好？</strong>（棘轮法则：把每次失误编译进 Linter、Hook 与 Harness）</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Section 7: Next Step Decision -->
+    <section id="next-step">
+      <h2><span class="sec-num">7</span>下一步怎么开启 <code>baseAgent</code> 教学？（点击直接回复）</h2>
+      <p>双引擎 Deep Research、Raft 12 篇博客、Stamp 与 Orca 均已归档完毕。接下来我们可以直接把 <code>baseAgent</code> 当解剖标本开始第 1 课——点击下方任一按钮即可在 Raft 里打开预填评论框：</p>
+
+      <div class="decision-grid">
+        <div class="decision-card" id="opt-types">
+          <div>
+            <h4>路线 1：从 <code>types.ts</code> 契约与人工审批切入（推荐）</h4>
+            <p>第 1 课不背 TS 语法，直接读懂 <code>baseAgent</code> 的“治理宪法”：执行器、<code>NextActor</code> 状态机与人工 <code>approve / reject / refined</code> 门禁是怎么定义的。</p>
+          </div>
+          <button type="button" class="btn" data-q="opt-types" data-label="选择教学路线：从 types.ts 契约切入" data-draft="选路线 1：第 1 课先带我从 baseAgent 的 types.ts 契约和人工审批机制开始讲！">选路线 1 开始第 1 课</button>
+        </div>
+
+        <div class="decision-card" id="opt-loop">
+          <div>
+            <h4>路线 2：从 <code>agent.ts</code> 单轮主循环走通全链路</h4>
+            <p>第 1 课跟着一次真实翻译调用，串起“模型提议工具 → 人工审批 → 拒绝/修订提炼记忆 → 进入下一轮”的完整闭环。</p>
+          </div>
+          <button type="button" class="btn secondary" data-q="opt-loop" data-label="选择教学路线：从 agent.ts 主循环切入" data-draft="选路线 2：第 1 课直接带我跟着 agent.ts 跑通一次完整的工具调用与反馈闭环！">选路线 2 开始第 1 课</button>
+        </div>
+
+        <div class="decision-card" id="opt-harness">
+          <div>
+            <h4>路线 3：先给 <code>baseAgent</code> 体检，动手加一套迷你 Harness</h4>
+            <p>直接拿刚学到的“三份宪法文件 + 独立验证 + 反向测试”给 <code>baseAgent</code> 做一次 Agent Readiness 体检并动手改造。</p>
+          </div>
+          <button type="button" class="btn secondary" data-q="opt-harness" data-label="选择教学路线：先给 baseAgent 搭迷你 Harness" data-draft="选路线 3：直接拿学到的方法论给 baseAgent 做一次体检，带我动手给它补上核心 Harness 和验收闭环！">选路线 3 动手改造</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sources Appendix -->
+    <section id="sources">
+      <h2><span class="sec-num">8</span>本地完整原始归档与一手来源库</h2>
+      <p>所有双引擎原始报告与 Raft 12 篇官网博客研读笔记已完整落盘至 <code>/Volumes/T7/11project/baseAgent/docs/research/</code>：</p>
+      <ul>
+        <li><code>docs/research/chatgpt-6pro-deep-research.md</code> — <strong>主力</strong>：ChatGPT <code>6 Pro</code> Deep Research 原文（53 KB，8 分钟，346 搜索，54 引用）</li>
+        <li><code>docs/research/gemini-deep-research.md</code> — <strong>主力</strong>：Gemini Deep Research (Carbon) 原文（125 KB，3.58 万字 + 349 条链接）</li>
+        <li><code>docs/research/raft-blogs/INDEX.md</code> — Jack 整理的 Raft 官网 12 篇博客中文笔记索引（含官方 Markdown 入口与 <code>baseAgent</code> 映射）</li>
+        <li><code>docs/research/sources-index.md</code> — 全量一手工程博客分类 URL 索引（同版已随本 Artifact 附上）</li>
+        <li><code>docs/research/chatgpt-deep-research.md</code> &amp; <code>gemini-research.md</code> — 早期初版归档备查</li>
+      </ul>
+
+      <details>
+        <summary>展开查看核心一手工程博客与开源文档直达链接（45+ 篇核验来源）</summary>
+        <ul>
+          <li><strong>Anthropic</strong>：<a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a> · <a href="https://www.anthropic.com/research/claude-code-best-practices">Claude Code Best Practices</a> · <a href="https://www.anthropic.com/research/multi-agent-research-system">Multi-agent research system</a> · <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Effective context engineering</a> · <a href="https://www.anthropic.com/research/claude-code-sandboxing">Beyond permission prompts</a> · <a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents">Long-running harnesses</a> · <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals</a> · <a href="https://www.anthropic.com/research/building-c-compiler">C Compiler (16 Claudes)</a> · <a href="https://www.anthropic.com/research/harness-design-long-running-apps">Harness design</a> · <a href="https://www.anthropic.com/research/claude-code-auto-mode">Auto mode (93%)</a> · <a href="https://www.anthropic.com/research/how-we-contain-claude">How we contain Claude</a> · <a href="https://www.anthropic.com/research/components-of-agent-memory">Agent memory</a> · <a href="https://www.anthropic.com/research/redesigning-source-control">Redesigning source control</a></li>
+          <li><strong>OpenAI</strong>：<a href="https://openai.com/index/unrolling-the-codex-agent-loop/">Unrolling Codex loop</a> · <a href="https://openai.com/index/unlocking-the-codex-harness/">Codex App Server</a> · <a href="https://openai.com/index/harness-engineering/">Harness engineering</a> · <a href="https://openai.com/index/open-source-codex-orchestration-symphony/">Symphony</a> · <a href="https://openai.com/index/inside-the-codex-sandbox/">Inside Codex sandbox</a></li>
+          <li><strong>Raft &amp; Stamp</strong>：<a href="https://raft.build/resources/blog/">Raft 官网博客目录</a> · <a href="https://raft.build/resources/blog/hello-stamp/">Stamp 官方发布文</a> · <a href="https://docs.stamp.build">Stamp 文档</a> · <a href="https://raft.build/resources/blog/how-a-feature-ships-for-raft-on-raft/">How a Feature Ships</a> · <a href="https://raft.build/resources/blog/trust-doesnt-live-in-the-code-review/">Trust Doesn't Live in Code Review</a> · <a href="https://raft.build/resources/blog/constructed-initial-context/">Constructed Initial Context</a> · <a href="https://raft.build/resources/blog/you-dont-need-a-company-brain/">You Don't Need a Company Brain</a> · <a href="https://raft.build/resources/blog/is-having-agents-in-the-room-meant-to-be-chaotic/">Agents in the Room (Held Draft)</a> · <a href="https://raft.build/resources/blog/a-comfortable-ax-for-agent-search/">Comfortable AX</a> · <a href="https://raft.build/resources/raft-on-raft/mobile-app/">Raft Mobile App</a></li>
+          <li><strong>Orca (Stably AI)</strong>：<a href="https://github.com/stablyai/orca">GitHub: stablyai/orca</a> · <a href="https://orca.dev">orca.dev</a> · <a href="https://orca.dev/docs/model/worktrees">Worktrees</a> · <a href="https://orca.dev/docs/cli/orchestration">Orchestration</a> · <a href="https://orca.dev/docs/recipes/parallel-agents">Parallel Agents / Race</a></li>
+          <li><strong>Stripe / Ramp / Spotify / Cursor / Factory / Ory / Fowler / O'Reilly</strong>：<a href="https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents">Stripe Minions 1</a> · <a href="https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2">Part 2</a> · <a href="https://builders.ramp.com/post/why-we-built-our-background-agent">Ramp Inspect</a> · <a href="https://builders.ramp.com/post/building-laminar">Ramp Laminar</a> · <a href="https://labs.ramp.com/research/building-the-missing-layer-between-ai-spend-and-roi/">Ramp Trace ROI</a> · <a href="https://engineering.atspotify.com/2025/11/spotifys-background-coding-agent-part-1">Spotify Honk 1</a> · <a href="https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3">Honk 3</a> · <a href="https://engineering.atspotify.com/2026/06/code-with-claude-coding-is-no-longer-the-constraint">Spotify 2026</a> · <a href="https://cursor.com/blog/scaling-agents">Cursor Scaling Agents</a> · <a href="https://cursor.com/blog/agent-computer-use">Cursor Computer Use</a> · <a href="https://cursor.com/blog/agent-swarm-model-economics">Cursor Swarms</a> · <a href="https://factory.ai/news/using-linters-to-direct-agents">Factory Linters</a> · <a href="https://factory.ai/news/missions-architecture">Factory Missions</a> · <a href="https://www.ory.com/blog/agent-security-solution-guide">Ory Security Guide</a> · <a href="https://martinfowler.com/bliki/AgenticEngineering.html">Fowler: Agentic Engineering</a> · <a href="https://martinfowler.com/articles/exploring-gen-ai/tdd-in-the-agent-loop.html">Fowler: TDD in Agent Loop</a> · <a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">Fowler: SDD</a> · <a href="https://www.oreilly.com/radar/agent-harness-engineering/">O'Reilly: Harness Engineering</a></li>
+        </ul>
+      </details>
+    </section>
+
+    <footer>
+      v3 双引擎深度合订版 · 整合与教学设计：@Fiona · 本地源码核对与 Raft 12 篇官网博客归档：@Jack · 2026-12-11 · 支持 Raft 深浅色主题，欢迎随时划词评论或点击上方按钮开启第 1 课。
+    </footer>
+  </div>
+
+  <script>
+    // Interactive checklist with localStorage persistence
+    const STORAGE_KEY = 'ai-eng-report-v3-checks';
+    const boxes = [...document.querySelectorAll('.check-item input[type="checkbox"]')];
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      boxes.forEach((box, idx) => {
+        if (saved[idx]) {
+          box.checked = true;
+          box.closest('.check-item')?.classList.add('checked');
+        }
+      });
+    } catch {}
+    boxes.forEach((box) => {
+      box.addEventListener('change', () => {
+        box.closest('.check-item')?.classList.toggle('checked', box.checked);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(boxes.map((b) => b.checked)));
+        } catch {}
+      });
+    });
+
+    // Raft porthole: copy Task Contract template
+    const copyBtn = document.getElementById('copy-contract');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const text = document.getElementById('contract-template')?.textContent || '';
+        if (typeof porthole !== 'undefined') {
+          const clipboard = await porthole.use('clipboard');
+          if (clipboard) {
+            await clipboard.copy(text);
+            copyBtn.textContent = '已复制 ✓';
+            setTimeout(() => { copyBtn.textContent = '一键复制模板'; }, 2000);
+          }
+        }
+      });
+    }
+
+    // Raft porthole: decision buttons
+    for (const button of document.querySelectorAll('button[data-q]')) {
+      button.addEventListener('click', async () => {
+        if (typeof porthole === 'undefined') return;
+        const comments = await porthole.use('comments');
+        if (!comments) return;
+        const { q, label, draft } = button.dataset;
+        const card = document.getElementById(q);
+        const quote = card ? (card.querySelector('p')?.textContent || label) : label;
+        await comments.open({ name: q, label, quote }, { draft });
+      });
+    }
+  </script>
+</body>
+</html>

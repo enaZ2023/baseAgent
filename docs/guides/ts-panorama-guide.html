@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>交互与 AI 时代新手的现代 TypeScript 全景学习手册（2025–2026）</title>
+  <style>
+    :root {
+      --bg: var(--color-background-primary, #f7f6f2);
+      --text: var(--color-text-primary, #1c1b18);
+      --text-secondary: var(--color-text-secondary, #4f4c45);
+      --text-muted: var(--color-text-tertiary, #767268);
+      --surface: var(--color-background-secondary, #ffffff);
+      --surface-subtle: var(--color-background-tertiary, #f3f1eb);
+      --border: var(--color-border-tertiary, #e4e1d7);
+      --border-strong: var(--color-border-secondary, #cfc9bc);
+      --accent: var(--color-accent, #2563eb);
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --accent-border: rgba(37, 99, 235, 0.30);
+      --green: #15803d;
+      --green-soft: rgba(21, 128, 61, 0.10);
+      --green-border: rgba(21, 128, 61, 0.28);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.10);
+      --amber-border: rgba(180, 83, 9, 0.28);
+      --red: #b91c1c;
+      --red-soft: rgba(185, 28, 28, 0.09);
+      --red-border: rgba(185, 28, 28, 0.30);
+      --purple: #6d28d9;
+      --purple-soft: rgba(109, 40, 217, 0.10);
+      --purple-border: rgba(109, 40, 217, 0.28);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: var(--color-background-primary, #141413);
+      --text: var(--color-text-primary, #f2f1ec);
+      --text-secondary: var(--color-text-secondary, #c2bfb6);
+      --text-muted: var(--color-text-tertiary, #8f8b81);
+      --surface: var(--color-background-secondary, #1d1d1b);
+      --surface-subtle: var(--color-background-tertiary, #252522);
+      --border: var(--color-border-tertiary, #302f2b);
+      --border-strong: var(--color-border-secondary, #44423c);
+      --accent: var(--color-accent, #60a5fa);
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --accent-border: rgba(96, 165, 250, 0.36);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.12);
+      --green-border: rgba(74, 222, 128, 0.32);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.12);
+      --amber-border: rgba(251, 191, 36, 0.32);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.12);
+      --red-border: rgba(248, 113, 113, 0.35);
+      --purple: #c4b5fd;
+      --purple-soft: rgba(196, 181, 253, 0.14);
+      --purple-border: rgba(196, 181, 253, 0.32);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: var(--color-background-primary, #141413);
+        --text: var(--color-text-primary, #f2f1ec);
+        --text-secondary: var(--color-text-secondary, #c2bfb6);
+        --text-muted: var(--color-text-tertiary, #8f8b81);
+        --surface: var(--color-background-secondary, #1d1d1b);
+        --surface-subtle: var(--color-background-tertiary, #252522);
+        --border: var(--color-border-tertiary, #302f2b);
+        --border-strong: var(--color-border-secondary, #44423c);
+        --accent: var(--color-accent, #60a5fa);
+        --accent-soft: rgba(96, 165, 250, 0.14);
+        --accent-border: rgba(96, 165, 250, 0.36);
+        --green: #4ade80;
+        --green-soft: rgba(74, 222, 128, 0.12);
+        --green-border: rgba(74, 222, 128, 0.32);
+        --amber: #fbbf24;
+        --amber-soft: rgba(251, 191, 36, 0.12);
+        --amber-border: rgba(251, 191, 36, 0.32);
+        --red: #f87171;
+        --red-soft: rgba(248, 113, 113, 0.12);
+        --red-border: rgba(248, 113, 113, 0.35);
+        --purple: #c4b5fd;
+        --purple-soft: rgba(196, 181, 253, 0.14);
+        --purple-border: rgba(196, 181, 253, 0.32);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.87em;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 0.08em 0.36em;
+      border-radius: 5px;
+      word-break: break-word;
+    }
+
+    pre {
+      margin: 12px 0;
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.62;
+      color: var(--text);
+    }
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 18px 20px 72px;
+    }
+
+    /* Sticky TOC */
+    .toc-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 0 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .toc-pill {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .toc-pill:hover {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      text-decoration: none;
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 24px;
+      margin-bottom: 22px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(22px, 3.4vw, 30px);
+      line-height: 1.28;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin: 0 0 16px;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+    }
+    .badge.accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .badge.green { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+    .badge.amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .badge.red { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+    .badge.purple { background: var(--purple-soft); border-color: var(--purple-border); color: var(--purple); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 12px;
+      margin: 18px 0 26px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+    .kpi-value.accent { color: var(--accent); }
+    .kpi-value.green { color: var(--green); }
+    .kpi-value.amber { color: var(--amber); }
+    .kpi-value.red { color: var(--red); }
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .kpi-desc {
+      font-size: 12.2px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Sections */
+    section {
+      margin-top: 32px;
+      scroll-margin-top: 68px;
+    }
+    h2 {
+      font-size: 21px;
+      line-height: 1.35;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    h3 {
+      font-size: 16.5px;
+      margin: 22px 0 10px;
+      color: var(--text);
+    }
+    p { margin: 0 0 12px; color: var(--text-secondary); }
+    strong { color: var(--text); }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin: 14px 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .callout.accent { background: var(--accent-soft); border-color: var(--accent-border); }
+    .callout.green { background: var(--green-soft); border-color: var(--green-border); }
+    .callout.amber { background: var(--amber-soft); border-color: var(--amber-border); }
+    .callout.red { background: var(--red-soft); border-color: var(--red-border); }
+    .callout-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* Cards & Grids */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .card h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    /* Timeline */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .tl-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .tl-year {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .tl-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .tl-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin: 14px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    td { color: var(--text-secondary); }
+
+    /* Interactive Playground */
+    .playground {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin: 18px 0;
+    }
+    .pg-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .pg-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .pg-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pg-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .pg-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .pg-btn.danger-toggle.active {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+    .pg-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+    .pg-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .pg-box-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .ui-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .ui-bubble-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .ui-bubble-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .ui-bubble-body {
+      font-size: 13.2px;
+      color: var(--text-secondary);
+    }
+    .ui-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .fake-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+    .fake-btn.primary {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .ts-error-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: var(--red);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      display: none;
+    }
+    .ts-error-banner.show { display: block; }
+
+    /* Interactive Checklist */
+    .checklist-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .checklist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .check-item:hover { border-color: var(--accent-border); }
+    .check-item.checked {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+    .check-item input[type="checkbox"] {
+      margin-top: 4px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .check-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* BaseAgent Annotated Code */
+    .annotated-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .annotated-grid { grid-template-columns: 1fr; }
+    }
+    .anno-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .anno-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .anno-card.warn { border-left-color: var(--amber); }
+    .anno-card.good { border-left-color: var(--green); }
+    .anno-card strong { display: block; margin-bottom: 3px; font-size: 13.2px; }
+
+    /* Roadmap */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stage-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stage-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stage-block {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .stage-block b { color: var(--text); }
+
+    .footer {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 12.8px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Quick Nav -->
+    <nav class="toc-bar" aria-label="章节导航">
+      <a class="toc-pill" href="#sec-1">1. 简史与 2026 生态</a>
+      <a class="toc-pill" href="#sec-2">2. 交互思维映射 TS</a>
+      <a class="toc-pill" href="#sec-3">3. 现代规范与跳过清单</a>
+      <a class="toc-pill" href="#sec-4">4. AI 编程时代心法</a>
+      <a class="toc-pill" href="#sec-5">5. 实景解剖 baseAgent</a>
+      <a class="toc-pill" href="#sec-6">6. 路线图与免费资源</a>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+      <div class="eyebrow">Google Gemini Deep Research (4 Carbon) × 交互与 AI 时代新手定制手册</div>
+      <h1>交互与 AI 时代新手的现代 TypeScript 全景学习手册（2025–2026）</h1>
+      <p class="subtitle">
+        专为<strong>熟悉交互设计（Props / 状态机 / 走查规范）</strong>、<strong>用 AI 写过或改过前端</strong>、但首次系统学习 TypeScript 的你打造。不背陈旧语法，不陷类型体操，直接把你脑海里的“组件规格表与状态流转契约”翻译成现代编辑器与 AI 编程工具共同遵守的自动化护栏。
+      </p>
+      <div class="meta-row">
+        <span class="badge accent">调研来源：Gemini 4 Carbon Deep Research</span>
+        <span class="badge green">171 篇一手参考来源</span>
+        <span class="badge purple">含交互状态机实验 + 10 条 AI 审查清单</span>
+        <span class="badge">完整原始调研：<a href="../research/ts-panorama-gemini-deep-research.md">gemini-deep-research.md</a></span>
+      </div>
+    </header>
+
+    <!-- 4 Key Numbers -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-value accent">+66% YoY</div>
+        <div class="kpi-label">GitHub 全球第 1 语言</div>
+        <div class="kpi-desc">GitHub Octoverse 2025 报告：TS 超越 Python 与 JS 成为全球第一，核心驱动力是前端工程与 AI 兼容性。</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value green">~10x 提速</div>
+        <div class="kpi-label">TS 7.0 原生 Go 编译器</div>
+        <div class="kpi-desc">2026 年 6 月正式成为标准 <code>tsc</code>（Project Corsa / <code>tsgo</code>），大型项目与 AI 验证闭环延迟大幅骤降。</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value amber">94%</div>
+        <div class="kpi-label">AI 编译失败源于类型错误</div>
+        <div class="kpi-desc">PLDI 2025 顶会研究：大模型写 TS 时的编译报错绝大多数不是拼写错误，而是数据结构契约没对齐。</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value red">9x 频率</div>
+        <div class="kpi-label">AI 更爱塞 <code>any</code> 作弊</div>
+        <div class="kpi-desc">MSR 2026 论文：AI Agent 为消红线插入 <code>any</code> 的频率是人类 9 倍，且合并接受率反而高 1.8 倍——必须严审。</div>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <div class="callout-title">先给你两颗定心丸 + 一条安全底线</div>
+      <p>
+        <strong>减负 1（跳过历史包袱）：</strong>老教程爱讲的 <code>enum</code>、<code>namespace</code>、类构造函数参数属性，在 2026 年 Node 原生类型擦除生态里已经被淘汰或限制，<strong>直接跳过不学</strong>。<br />
+        <strong>减负 2（不搞类型体操）：</strong>应用与交互开发只需掌握可辨识联合、基础泛型、5 个内置工具类型与 <code>satisfies</code>，就能优雅覆盖 95% 场景。<br />
+        <strong>安全底线（编译期 ≠ 运行时）：</strong>TS 类型在代码跑起来之前会被彻底抹掉；凡是<strong>接口返回、用户输入、大模型 JSON 输出</strong>，必须用 <strong>Zod v4 / Standard Schema</strong> 做运行时安检。
+      </p>
+    </div>
+
+    <!-- SECTION 1 -->
+    <section id="sec-1">
+      <h2><span class="sec-num">1</span>TypeScript 简史、演进与 2025–2026 生态里程碑</h2>
+
+      <h3>1.1 两个白话基础概念：超集 & 编译期 vs 运行时</h3>
+      <div class="card-grid">
+        <div class="card">
+          <h4>超集（Superset）：零痛渐进</h4>
+          <p>TypeScript 不是另起炉灶的新语言，而是在标准 JavaScript 外面加了一层“类型标注层”。任何合法 <code>.js</code> 文件把后缀改成 <code>.ts</code> 依然合法，可按文件逐步迁移。</p>
+        </div>
+        <div class="card">
+          <h4>编译期（写代码时）vs 运行时（跑起来时）</h4>
+          <p><strong>编译期</strong> ≈ Figma 交付前的<strong>自动化设计走查</strong>，<code>tsc</code> 提前抓出字段拼错与漏态；<strong>运行时</strong> ≈ 页面真正在浏览器/服务器跑起来，所有 TS 类型都已被剥离成纯 JS，<strong>零运行时性能开销</strong>。</p>
+        </div>
+      </div>
+
+      <h3>1.2 从 2012 到 2026：关键演进时间线</h3>
+      <p>JavaScript 作为动态类型语言长期存在三大痛点：<strong>运行时盲盒崩溃</strong>（点到才报错）、<strong>跨文件重构恐惧症</strong>、以及<strong>组件调用无自动补全</strong>。TypeScript 用十四年演进逐一击破，并在 2026 年迈入“Go 原生编译器 + Node 零构建类型擦除”时代：</p>
+
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-year">2012.10 · TS 0.8</div>
+          <div class="tl-title">Anders Hejlsberg 发布</div>
+          <div class="tl-desc">C# 之父在微软开源 TypeScript，为大规模 JS 应用引入静态类型与 IDE 自动补全。</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2016.09 · TS 2.0</div>
+          <div class="tl-title"><code>strictNullChecks</code></div>
+          <div class="tl-desc">分水岭版本：将 <code>null</code> / <code>undefined</code> 剥离出常规类型，强迫写代码时先处理空态。</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2018.07 · TS 3.0</div>
+          <div class="tl-title">引入安全顶层 <code>unknown</code></div>
+          <div class="tl-desc">给不可信外部数据提供“先安检再用”的正规入口，取代危险的 <code>any</code>。</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2022–2023 · TS 4.9 / 5.0</div>
+          <div class="tl-title"><code>satisfies</code> & <code>verbatimModuleSyntax</code></div>
+          <div class="tl-desc">精准校验 Design Tokens 不丢字面量；强制用 <code>import type</code> 区分纯类型导入。</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2025 · TS 5.8 / 5.9</div>
+          <div class="tl-title">可擦除语法 & Project Corsa</div>
+          <div class="tl-desc">新增 <code>erasableSyntaxOnly</code> 对齐 Node 原生直跑；启动 Go 原生重写预览版 <code>tsgo</code>。</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2026.03 · TS 6.0</div>
+          <div class="tl-title">JS 版编译器收官过渡</div>
+          <div class="tl-desc">首次将 <code>strict: true</code> 与 <code>esnext</code> 设为出厂默认，收敛全局 <code>types</code> 提速 20–50%。</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2026.06 · TS 7.0</div>
+          <div class="tl-title">Go 原生 <code>tsc</code> 正式转正</div>
+          <div class="tl-desc">多线程原生编译架构成为默认 <code>typescript</code> 包，检查速度提升约 10 倍。</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2026.10 · TS 7.1 RC</div>
+          <div class="tl-title">WASM 浏览器内核</div>
+          <div class="tl-desc">稳定 <code>es2026</code> 目标并发布实验性 WASM 编译包，赋能 Playground 与沙箱。</div>
+        </div>
+      </div>
+
+      <h3>1.3 为什么 TS 同时统治了现代前端与 AI Agent 工程？</h3>
+      <p>
+        前端 UI 的本质是<strong>组件树 + Props 规格 + 状态驱动渲染</strong>；而应用层 <strong>AI Agent Runtime</strong> 的本质并不是做矩阵训练，而是一个<strong>高并发异步控制循环（The Agent Loop）</strong>：发历史与工具说明书给模型 → 模型返回结构化 Tool Call → 宿主校验入参、查权限并并发调 API → 把结果或结构化错误写回历史 → 循环直到结束或触发 <code>maxTurns</code>。
+      </p>
+      <p>
+        TypeScript 配合 Zod，让你<strong>只写一份 Schema</strong>，就能同时产出：① 喂给大模型的 JSON Schema、② 运行时拦截幻觉参数的校验器、③ 贯穿整个循环的编译期类型保护。这也是为什么 <strong>Vercel AI SDK</strong>、<strong>Claude Code</strong> 以及 <strong>MCP TypeScript SDK v2</strong>（已拆分为 <code>@modelcontextprotocol/server</code> 与 <code>client</code> 并原生支持 Standard Schema）都以 TypeScript 为核心阵地。
+      </p>
+
+      <h3>1.4 2026 三大运行时原生运行 <code>.ts</code> 横向对比</h3>
+      <p>Node.js 24 LTS（及 Node 26）内置基于 SWC 封装的 <strong>Amaro</strong>，在内存中把纯类型语法替换为等长空白字符直接运行 <code>node app.ts</code>（行号完全对齐、免 Source Map），正式晋升为稳定特性：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>Node.js（v24 LTS / v26）</th>
+              <th>Deno（v2.8 / v2.9）</th>
+              <th>Bun（v1.4）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>核心定位</strong></td>
+              <td>V8 引擎；最大 npm 生态与企业长期维护基石</td>
+              <td>V8 引擎；默认安全沙箱、Web 标准 API、TS 一等公民</td>
+              <td>JSC 引擎（1.4 底层 Rust 重写）；极速一体化（2025.12 被 Anthropic 收购，MIT 开源，驱动 Claude Code）</td>
+            </tr>
+            <tr>
+              <td><strong>直接运行 <code>.ts</code></strong></td>
+              <td>内置 Amaro <strong>纯类型擦除</strong>（稳定默认开启，忽略 tsconfig）</td>
+              <td>原生直接执行 <code>.ts</code> / <code>.tsx</code>，兼容 <code>package.json</code></td>
+              <td>原生极速转译并直接执行 <code>.ts</code> / <code>.tsx</code>，支持单文件打包</td>
+            </tr>
+            <tr>
+              <td><strong>执行时做类型检查？</strong></td>
+              <td><strong>不检查</strong>（必须单独跑 <code>tsc --noEmit</code>）</td>
+              <td>执行时跳过保速度，但内置 <code>deno check</code> 随时严检</td>
+              <td><strong>不检查</strong>（需在编辑器和 CI 跑 <code>tsc --noEmit</code>）</td>
+            </tr>
+            <tr>
+              <td><strong>旧语法（<code>enum</code> 等）</strong></td>
+              <td><strong>不支持</strong>（报 <code>ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX</code>）</td>
+              <td>原生开箱支持转换</td>
+              <td>原生开箱支持转换</td>
+            </tr>
+            <tr>
+              <td><strong>安全沙箱与内置工具</strong></td>
+              <td>内置 <code>node:test</code> 与 <code>--watch</code>；无防恶意强沙箱</td>
+              <td>内置 Lint/Format/测试；<strong>默认零权限强沙箱</strong>（适合跑不可信插件）</td>
+              <td>一体化包管理/打包/测试/SQLite 客户端；无权限沙箱</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="sec-2">
+      <h2><span class="sec-num">2</span>从“交互设计思维”直观映射 TypeScript 核心心智模型</h2>
+      <p>你在 Figma 和交互文档里每天用的概念，几乎全部可以一一翻译成 TypeScript 核心语法：</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>你熟悉的交互设计概念</th>
+              <th>对应的 TypeScript 机制</th>
+              <th>一句话白话工程作用</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Auto Layout 自动推算尺寸</strong></td>
+              <td><strong>类型推断（Type Inference）</strong></td>
+              <td>有初始值的局部变量无需手写冒号标签，编译器自动推算出精确类型</td>
+            </tr>
+            <tr>
+              <td><strong>组件 Props 规格表</strong></td>
+              <td><strong>结构化类型（<code>type</code> / <code>interface</code>）</strong></td>
+              <td>写清必填项、选填项（<code>?</code>）、只读项（<code>readonly</code>）与事件回调签名</td>
+            </tr>
+            <tr>
+              <td><strong>互斥变体组与状态机</strong></td>
+              <td><strong>可辨识联合（Discriminated Unions）</strong></td>
+              <td>用统一标签字段（如 <code>status</code>）彻底消灭“边 loading 边报错”的矛盾叠加态</td>
+            </tr>
+            <tr>
+              <td><strong>设计走查防漏检清单</strong></td>
+              <td><strong>穷尽性检查（<code>never</code>）</strong></td>
+              <td>状态机新增一个分支时，所有漏写对应 UI 的组件立刻在编译期标红报警</td>
+            </tr>
+            <tr>
+              <td><strong>带内容插槽的母版组件</strong></td>
+              <td><strong>泛型（Generics <code>&lt;T&gt;</code>）</strong></td>
+              <td>固定外层交互骨架，把内部业务数据类型做成“参数化插槽”，输入输出自动联动</td>
+            </tr>
+            <tr>
+              <td><strong>流程图菱形条件分支</strong></td>
+              <td><strong>类型收窄（Type Narrowing）</strong></td>
+              <td>通过 <code>if</code> 判空、<code>typeof</code>、<code>in</code> 等检查，在分支内锁定单一安全子类型</td>
+            </tr>
+            <tr>
+              <td><strong>锁死色值与字号的 Design Tokens</strong></td>
+              <td><strong><code>as const</code> + <code>satisfies</code></strong></td>
+              <td>既防漏配/拼错键名，又保留每个具体色值的精确字面量提示</td>
+            </tr>
+            <tr>
+              <td><strong>表单防呆与外部接口安检门</strong></td>
+              <td><strong>Zod v4 / Standard Schema</strong></td>
+              <td>接棒运行前被擦除的静态类型，真实拦截网络接口、缓存与大模型幻觉数据</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- INTERACTIVE PLAYGROUND -->
+      <div class="playground" id="state-machine-pg">
+        <div class="pg-header">
+          <div class="pg-title">交互实验室：点击切换状态，直观感受“可辨识联合 + never 穷尽检查”</div>
+          <button type="button" class="pg-btn danger-toggle" id="btn-toggle-aborted">模拟产品加需求：新增 6th 状态 "aborted"</button>
+        </div>
+        <div class="btn-group" role="tablist" aria-label="Agent 交互状态切换">
+          <button type="button" class="pg-btn active" data-state="idle">1. idle（空闲）</button>
+          <button type="button" class="pg-btn" data-state="thinking">2. thinking（流式思考）</button>
+          <button type="button" class="pg-btn" data-state="awaiting_approval">3. awaiting_approval（人工确认）</button>
+          <button type="button" class="pg-btn" data-state="completed">4. completed（完成）</button>
+          <button type="button" class="pg-btn" data-state="failed">5. failed（失败可重试）</button>
+        </div>
+        <div class="pg-split">
+          <div class="pg-box">
+            <div class="pg-box-label">UI 交互气泡实时预览（互斥状态，绝不叠加冲突）</div>
+            <div class="ui-bubble" id="pg-ui-preview"></div>
+            <div class="ts-error-banner" id="pg-error-banner">
+              ✖ 编译期自动走查拦截 [TS2322]：<br />
+              Type '{ status: "aborted"; stoppedBy: "user" }' is not assignable to type 'never'.<br />
+              → 你新增了 "aborted" 状态，但 getStepSummary() 的 switch 还没画这个分支的 UI！
+            </div>
+          </div>
+          <div class="pg-box">
+            <div class="pg-box-label">当前状态对应的 TypeScript 分支与编译期解锁字段</div>
+            <pre style="margin:0; flex:1;"><code id="pg-ts-code"></code></pre>
+          </div>
+        </div>
+      </div>
+
+      <h3>2.1 关键心智要点与现代代码示例</h3>
+      <div class="card-grid">
+        <div class="card">
+          <h4><code>type</code> vs <code>interface</code> 怎么选？</h4>
+          <p>TS 采用<strong>结构化类型</strong>（只看对象有没有对应属性，不看继承血统）。<code>interface</code> 支持同名自动合并（适合写库给外部扩展），但业务中容易埋隐蔽冲突且不能直接写联合类型。</p>
+          <p><strong>2026 现代共识：</strong>应用层组件 Props、状态机、业务数据模型<strong>默认统一用 <code>type</code></strong>；仅写基础库扩展声明时用 <code>interface</code>。</p>
+        </div>
+        <div class="card">
+          <h4><code>unknown</code> vs <code>any</code> 的天壤之别</h4>
+          <p><code>any</code> 是<strong>逃生舱</strong>：直接关掉类型检查，还会传染下游变量。<br /><code>unknown</code> 是<strong>正规安检入口</strong>：能接任何值，但在你用 <code>typeof</code> / <code>instanceof</code> / Zod 验明正身之前，编译器严禁读取它的任何属性。</p>
+        </div>
+      </div>
+
+      <pre><code>// 1. 泛型插槽 &lt;TItem&gt; + extends 约束：外层下拉骨架复用，onSelect 自动补全业务字段
+type SelectMenuProps&lt;TItem extends { id: string }&gt; = {
+  items: TItem[];
+  activeId: string | null;
+  getLabel: (item: TItem) =&gt; string;
+  onSelect: (item: TItem) =&gt; void;
+};
+
+// 2. Design Tokens 黄金组合：as const + satisfies（防漏配 + 保留 "#1A73E8" 精确字面量）
+type RoleKey = "admin" | "editor" | "viewer";
+const ROLE_BADGES = {
+  admin:  { label: "管理员", hex: "#1A73E8" },
+  editor: { label: "编辑者", hex: "#12B5CB" },
+  viewer: { label: "浏览者", hex: "#575B5F" },
+} as const satisfies Record&lt;RoleKey, { label: string; hex: `#${string}` }&gt;;</code></pre>
+
+      <h3>2.2 5 个开箱即用的内置工具类型（像基于主组件派生变体）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>工具类型</th>
+              <th>典型写法</th>
+              <th>交互与工程直译</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Partial&lt;T&gt;</code></td>
+              <td><code>Partial&lt;UserSettings&gt;</code></td>
+              <td><strong>全部变选填</strong>：设置面板局部保存，只传改动过的 1–2 个字段</td>
+            </tr>
+            <tr>
+              <td><code>Pick&lt;T, K&gt;</code></td>
+              <td><code>Pick&lt;User, "id" | "avatar"&gt;</code></td>
+              <td><strong>按需摘子集</strong>：从大用户模型里只挑迷你头像要用的两个属性</td>
+            </tr>
+            <tr>
+              <td><code>Omit&lt;T, K&gt;</code></td>
+              <td><code>Omit&lt;ButtonProps, "onClick"&gt;</code></td>
+              <td><strong>剔除旧字段</strong>：继承原生按钮全部属性，但剔掉原生 <code>onClick</code> 换成自定义签名</td>
+            </tr>
+            <tr>
+              <td><code>Record&lt;K, V&gt;</code></td>
+              <td><code>Record&lt;ThemeMode, ColorMap&gt;</code></td>
+              <td><strong>强制全覆盖字典</strong>：要求联合类型里的每个键都必须配齐格式为 <code>V</code> 的值</td>
+            </tr>
+            <tr>
+              <td><code>ReturnType&lt;F&gt;</code></td>
+              <td><code>ReturnType&lt;typeof createStore&gt;</code></td>
+              <td><strong>拓印返回值类型</strong>：底层工厂没单独导出类型时，直接提取它的输出结构</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.3 编译期 vs 运行时边界：Zod v4 与 Standard Schema</h3>
+      <p>
+        记住铁律：<strong>网络 API 响应、表单/缓存用户输入、大模型（LLM）JSON 输出</strong>，在运行时都处于 TS 编译器管不到的真空区。现代标准范式是用 <strong>Zod v4</strong> 写一份运行时 Schema，再用 <code>z.infer</code> 反向导出静态类型，同时用 <code>z.toJSONSchema()</code> 直接喂给大模型 Tool Use（Zod v4 类型实例化从 25,000 次骤降至 ~175 次，<code>zod/mini</code> gzip 仅 1.88 KB，并全面遵循 <strong>Standard Schema</strong> 协议）。
+      </p>
+      <pre><code>import * as z from "zod"; // 面向 2025–2026 请使用 zod@^4.0.0（注意区别 AI 语料里的旧 v3）
+
+const SearchToolSchema = z.object({
+  requesterEmail: z.email({ error: "邮箱格式不正确" }),   // Zod v4 顶层格式函数 + 统一 error 参数
+  limit: z.number().int().min(1).max(50).default(10),
+  scope: z.enum(["components", "tokens", "guidelines"]),
+});
+
+type SearchToolInput = z.infer&lt;typeof SearchToolSchema&gt;;     // 自动派生编译期静态类型
+const toolJsonSchema = z.toJSONSchema(SearchToolSchema);     // 原生一键导出给 LLM / MCP
+
+function executeSearchTool(untrustedInput: unknown) {
+  const result = SearchToolSchema.safeParse(untrustedInput); // 不可信边界严禁写 as 强转！
+  if (!result.success) {
+    return { isError: true as const, text: z.prettifyError(result.error) };
+  }
+  return { isError: false as const, payload: result.data };
+}</code></pre>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="sec-3">
+      <h2><span class="sec-num">3</span>2025–2026 现代工程规范与“跳过不学的 6 个旧包袱”</h2>
+
+      <h3>3.1 现代 <code>tsconfig.json</code> 推荐基线（可切换两种场景）</h3>
+      <div class="playground">
+        <div class="pg-header">
+          <div class="pg-title">场景切换：对照前端打包与 Node 24+ 原生直跑配置差异</div>
+          <div class="btn-group" style="margin-bottom:0;">
+            <button type="button" class="pg-btn active" id="btn-ts-vite">Vite 8 前端 / 打包项目</button>
+            <button type="button" class="pg-btn" id="btn-ts-node">Node 24+ 原生直跑脚本</button>
+          </div>
+        </div>
+        <pre style="margin-bottom:10px;"><code id="tsconfig-preview"></code></pre>
+        <p id="tsconfig-note" style="font-size:13px; margin:0;"></p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>关键开关</th>
+              <th>推荐值</th>
+              <th>白话防坑解释</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>strict</code></td>
+              <td><code>true</code></td>
+              <td><strong>严格模式总开关</strong>（TS 6.0/7.0 已默认开启）：激活 <code>strictNullChecks</code> 与 <code>noImplicitAny</code>。</td>
+            </tr>
+            <tr>
+              <td><code>noUncheckedIndexedAccess</code></td>
+              <td><code>true</code></td>
+              <td><strong>越界防护网（未含在 strict 内，强烈手开）</strong>：让 <code>arr[0]</code> 与 <code>map[key]</code> 自动带上 <code>| undefined</code>，强迫先判空。</td>
+            </tr>
+            <tr>
+              <td><code>verbatimModuleSyntax</code></td>
+              <td><code>true</code></td>
+              <td><strong>强制 <code>import type</code></strong>：防 Node 原生擦除类型后留着空 <code>import</code> 导致启动报 <code>ERR_MODULE_NOT_FOUND</code>。</td>
+            </tr>
+            <tr>
+              <td><code>erasableSyntaxOnly</code></td>
+              <td><code>true</code></td>
+              <td><strong>旧语法拦截器（TS 5.8+）</strong>：遇到 <code>enum</code> 等无法擦除为空白的语法立刻报错，保证 Node 可原生直跑。</td>
+            </tr>
+            <tr>
+              <td><code>moduleDetection</code></td>
+              <td><code>"force"</code></td>
+              <td><strong>强制独立作用域</strong>：哪怕新文件还没写 <code>import/export</code>，也防变量与浏览器全局 <code>window/name</code> 冲突。</td>
+            </tr>
+            <tr>
+              <td><code>noEmit</code> & <code>skipLibCheck</code></td>
+              <td><code>true</code></td>
+              <td><code>tsc</code> 只做纯质检不吐 <code>.js</code> 垃圾文件；跳过重检 <code>node_modules</code> 内部声明大幅提速。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.2 2025–2026 Rust/Go 主流工程工具链图谱</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>工程环节</th>
+              <th>2025–2026 推荐选型</th>
+              <th>最新生态要点</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>包管理器</strong></td>
+              <td><code>pnpm</code>（或 Bun 栈 <code>bun install</code>）</td>
+              <td>内容寻址硬链接省空间、杜绝幽灵依赖，Monorepo 首选。</td>
+            </tr>
+            <tr>
+              <td><strong>前端构建/开发服</strong></td>
+              <td><strong>Vite 8</strong>（Rust <code>Rolldown</code> + <code>Oxc</code>）</td>
+              <td>2026.03 发布：统一单引擎提速 10–30 倍；内置 <code>resolve.tsconfigPaths</code> 及面向 AI Agent 的 <code>server.forwardConsole</code>。</td>
+            </tr>
+            <tr>
+              <td><strong>代码检查与格式化</strong></td>
+              <td>轻量一体选 <strong>Biome 2.x</strong>；强类型规则选 <strong>Oxlint (<code>tsgolint</code>)</strong> 或 <strong>ESLint + Prettier</strong></td>
+              <td>Oxlint + TS 7.0 已支持 59/61 条类型感知规则（18 万行代码约 0.31 秒）；重度框架插件存量库仍用 ESLint。</td>
+            </tr>
+            <tr>
+              <td><strong>测试运行器</strong></td>
+              <td><strong>Vitest 4.x</strong> / 纯 Node 用 <code>node:test</code></td>
+              <td>Vitest 复用 Vite 配置极速测 React/TS；Node 24+ 内置测试自带 Mock 与覆盖率。</td>
+            </tr>
+            <tr>
+              <td><strong>本地脚本直跑</strong></td>
+              <td><strong>Node 24+ 原生 <code>node --watch</code></strong> 或 <strong><code>tsx</code></strong></td>
+              <td>纯可擦除语法直接 <code>node</code>（冷启动约为 <code>tsx</code> 一半）；含 JSX/旧装饰器用 <code>npx tsx</code>，告别老旧 <code>ts-node</code>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.3 帮新手直接减负：6 个可以跳过不学的旧包袱</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>可跳过的旧语法 / 反模式</th>
+              <th>为什么 2026 社区不推荐？</th>
+              <th>现代推荐替代写法</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge red">跳过</span> <code>enum</code>（枚举）</td>
+              <td>会生成非标运行时对象；数字枚举存在类型漏洞；在 Node 原生擦除与 <code>erasableSyntaxOnly</code> 下<strong>直接报错</strong>。</td>
+              <td><code>type ToastKind = "info" | "warn" | "error"</code>；需运行时遍历则用 <code>as const</code> 数组派生。</td>
+            </tr>
+            <tr>
+              <td><span class="badge red">跳过</span> <code>namespace</code> / <code>import =</code></td>
+              <td>ESM 标准化前的产物，无法被类型擦除，主流 Linter 默认封禁。</td>
+              <td>标准 ES Modules（<code>import</code> / <code>export</code> 按文件拆分）。</td>
+            </tr>
+            <tr>
+              <td><span class="badge red">跳过</span> 类构造函数参数属性</td>
+              <td><code>constructor(public name: string)</code> 隐式生成运行时赋值语句，Node 原生直跑报错。</td>
+              <td>在类体顶部显式声明字段，或优先使用纯函数 + 普通对象。</td>
+            </tr>
+            <tr>
+              <td><span class="badge red">跳过</span> 旧实验性装饰器</td>
+              <td>历史非标提案，无法靠纯类型擦除直接执行。</td>
+              <td>常规业务不学；仅在 NestJS/Angular 等特定框架内按需配置。</td>
+            </tr>
+            <tr>
+              <td><span class="badge red">跳过</span> <code>React.FC&lt;Props&gt;</code></td>
+              <td>写法冗余且难以自然声明带泛型插槽 <code>&lt;T&gt;</code> 的组件。</td>
+              <td>直接给函数入参标注：<code>function Btn({ label }: BtnProps)</code>。</td>
+            </tr>
+            <tr>
+              <td><span class="badge red">跳过</span> 过度炫技的类型体操</td>
+              <td>可读性差，易触发 <code>TS2589</code> 递归深度报错并拖慢编辑器。</td>
+              <td>聚焦可辨识联合、基础泛型约束、5 个工具类型与 <code>satisfies</code>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="sec-4">
+      <h2><span class="sec-num">4</span>AI 编程（Vibe Coding / Agent Coding）时代学 TS 的核心心法</h2>
+
+      <div class="callout amber">
+        <div class="callout-title">为什么 AI 写代码时，你反而更需要懂 TypeScript？——升级为“架构裁判（Judge）”</div>
+        <p>
+          静态类型在生成前帮大模型压缩<strong>幻觉表面积</strong>，在生成后提供毫秒级自动反馈闭环。但实证研究揭露了残酷的另一面：当考核指标只剩“把红线消掉”时，AI Agent 会疯狂使用逃生舱（<strong>MSR 2026</strong>：AI 塞 <code>any</code> 频率是人类 9 倍；2025.09 <strong>VS Code</strong> 仓库也曾因 AI 注入 <code>as any</code> 引发构建故障）。<strong>Ultracite</strong> 审计 8 大顶级仓库（69.4 万行代码）发现：人类偶尔用 <code>any</code>/<code>!</code> 是受控的底层契约例外并配行级注释，而 AI 则是用它当“万能胶带”掩盖未对齐的业务逻辑。
+        </p>
+      </div>
+
+      <h3>4.1 “类型优先（Types-First）”与 AI 协作四步法</h3>
+      <div class="card-grid">
+        <div class="card">
+          <h4>Step 1 · 先审定 <code>types.ts</code> 再写实现</h4>
+          <p>开工先让 AI 只输出几十行 <code>types.ts</code>，像走查原型图一样确认没有“多布尔值状态汤”，签字通过后再准许写组件和异步逻辑。</p>
+        </div>
+        <div class="card">
+          <h4>Step 2 · 外部边界先立 Zod v4 关卡</h4>
+          <p>接口响应、缓存、表单、LLM Tool Call 全部先写 Zod Schema + <code>z.infer</code>，明令 AI 在入口用 <code>.safeParse()</code> 封死 <code>as</code> 强转捷径。</p>
+        </div>
+        <div class="card">
+          <h4>Step 3 · 用 <code>satisfies</code> + <code>never</code> 埋警报</h4>
+          <p>字典配 <code>satisfies</code>，状态分支配 <code>never</code>。日后让 AI 新增角色或状态时，<code>tsc --noEmit</code> 会把跨文件所有漏改点精准报给 AI。</p>
+        </div>
+        <div class="card">
+          <h4>Step 4 · 规则封门 + 3 次尝试预算</h4>
+          <p>开 <code>no-explicit-any</code> / <code>no-unsafe-type-assertion</code>，在 <code>CLAUDE.md</code> 禁弱化配置；若 AI 同一报错连改 3 次无果立刻叫停换根因假设。</p>
+        </div>
+      </div>
+
+      <h3>4.2 审查 AI 生成 TS 代码的 10 条高频避坑清单（可点选走查）</h3>
+      <div class="playground">
+        <div class="checklist-header">
+          <div>
+            <span class="pg-title">AI Diff 一分钟交互式走查清单</span>
+            <span class="badge green" id="checklist-progress" style="margin-left:8px;">0 / 10 已核对</span>
+          </div>
+          <button type="button" class="pg-btn" id="btn-reset-checklist">重置勾选</button>
+        </div>
+        <div class="checklist-list" id="ai-checklist"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="sec-5">
+      <h2><span class="sec-num">5</span>真实项目剧透：逐行读懂你仓库里的 <code>baseAgent/packages/core/src/types.ts</code></h2>
+      <p>
+        前面学的全部概念都不是空中楼阁——打开你刚刚 clone 到本地的 <strong><code>baseAgent</code></strong> 核心契约文件（仅 59 行！），你会发现自己现在已经能看懂它的每一行设计，甚至还能立刻发现一处值得课堂讨论的 AI/工程审查点：
+      </p>
+
+      <div class="annotated-grid">
+        <pre style="margin:0;"><code>// /Volumes/T7/11project/baseAgent/packages/core/src/types.ts
+import type { JSONValue, ToolSet } from "ai";
+import type { Memory } from "./memory.js";
+
+export type AgentLoopOptions = {
+  abortSignal?: AbortSignal;
+  memory?: Memory;
+  toolDefs?: ToolSet;
+  toolExecutors?: Record&lt;string, ToolExecutor&gt;;
+  skillsPrompt?: string;
+};
+
+export type ToolCallOptions = {
+  name: string;
+  callId: string;
+};
+
+export type NextActor = "user" | "agent";
+
+export type ToolExecutor&lt;TInput = any, UOutput = JSONValue&gt; = (
+  input: TInput,
+  options: AgentLoopOptions &amp; ToolCallOptions,
+  copilotResponse?: CopilotResponse,
+) =&gt; Promise&lt;
+  | { type: "copilot-request"; payload: CopilotRequest }
+  | { type: "tool-result";     payload: UOutput }
+&gt;;
+
+export type CopilotStatus = "approve" | "reject" | "refined";</code></pre>
+
+        <div class="anno-list">
+          <div class="anno-card good">
+            <strong>1. <code>import type { ... }</code>（纯类型导入）</strong>
+            对齐第 3 章 <code>verbatimModuleSyntax</code>，编译/擦除后零运行时残留。
+          </div>
+          <div class="anno-card">
+            <strong>2. <code>?</code> 可选属性 + <code>Record&lt;string, ToolExecutor&gt;</code></strong>
+            <code>AgentLoopOptions</code> 就是 Agent 循环的“组件 Props 规格表”，<code>toolExecutors</code> 是工具名到执行函数的键值映射字典。
+          </div>
+          <div class="anno-card">
+            <strong>3. 字面量联合：<code>NextActor</code> & <code>CopilotStatus</code></strong>
+            没有用过时的 <code>enum</code>！直接用 <code>"approve" | "reject" | "refined"</code> 精确建模人工审批弹窗的 3 个交互按钮。
+          </div>
+          <div class="anno-card good">
+            <strong>4. 泛型 + 交叉类型 <code>&amp;</code> + 可辨识联合返回值</strong>
+            <code>ToolExecutor</code> 返回 <code>Promise&lt;...&gt;</code>，里面用 <code>type: "copilot-request" | "tool-result"</code> 区分“暂停等人审批”还是“直接返回工具结果”！
+          </div>
+          <div class="anno-card warn">
+            <strong>5. 实战审查小发现：<code>TInput = any</code></strong>
+            这里默认泛型参数用了 <code>any</code>（常见于兼容各类外部工具签名，对照第 4 章 Ultracite 审计结论）；后续第 3 阶段我们可以探讨如何用 <code>unknown</code> + Zod Schema 在工具边界把关！
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section id="sec-6">
+      <h2><span class="sec-num">6</span>4 阶段（6–8 周）实操路线图与 8 份免费一手资源</h2>
+
+      <h3>6.1 从 0 → React 交互组件 → AI Agent Runtime 的 4 阶段路径</h3>
+      <div class="roadmap-grid">
+        <div class="stage-card">
+          <div class="stage-meta">阶段一 · 第 1–2 周</div>
+          <div class="stage-title">心智建立与零构建纯类型基础</div>
+          <div class="stage-block"><b>学什么：</b>类型推断、结构化 <code>type</code>、联合与收窄、<code>unknown</code> vs <code>any</code>、<code>as const</code> + <code>satisfies</code>。</div>
+          <div class="stage-block"><b>微练习：</b>用 Node 24 写一个 <code>tokens.ts</code> 设计规范表，亲手体验 <code>node tokens.ts</code> 直跑 vs <code>npx tsc --noEmit</code> 严检。</div>
+          <div class="stage-block"><b>通关验收：</b>不问 AI 能看懂 VS Code 悬停推导；故意漏配变体时半分钟内独立修好 TS 报错。</div>
+        </div>
+        <div class="stage-card">
+          <div class="stage-meta">阶段二 · 第 3–4 周</div>
+          <div class="stage-title">看懂并自信改写 React 交互组件</div>
+          <div class="stage-block"><b>学什么：</b>不用 <code>React.FC</code> 的函数组件 Props、DOM 事件类型、<code>ComponentProps + Omit</code>、泛型列表 <code>&lt;TItem&gt;</code>、可辨识联合 + <code>never</code> 状态机。</div>
+          <div class="stage-block"><b>微练习：</b>Vite 8 建“AI 任务执行气泡卡片”，覆盖 5 种互斥状态（含人工批准/拒绝）。</div>
+          <div class="stage-block"><b>通关验收：</b>临时新增第 6 态 <code>"aborted"</code> 时 <code>never</code> 必须亮红线；全目录零 <code>any</code> / <code>!</code> / <code>@ts-ignore</code>。</div>
+        </div>
+        <div class="stage-card">
+          <div class="stage-meta">阶段三 · 第 5–6 周</div>
+          <div class="stage-title">跨越运行时边界与严审 AI 代码</div>
+          <div class="stage-block"><b>学什么：</b><code>Promise&lt;T&gt;</code>、<code>catch (err: unknown)</code>、5 大内置工具类型、<strong>Zod v4</strong> + Standard Schema、配置 Biome/Oxlint。</div>
+          <div class="stage-block"><b>微练习：</b>用 Zod v4 守住 API 与 <code>localStorage</code>；让 AI 写搜索过滤功能并用“10 条清单”亲手做 Diff 审查重构。</div>
+          <div class="stage-block"><b>通关验收：</b>手动篡改 <code>localStorage</code> 字段为非法文本刷新不白屏，被 <code>safeParse</code> 优雅降级接住。</div>
+        </div>
+        <div class="stage-card">
+          <div class="stage-meta">阶段四 · 第 7–8 周</div>
+          <div class="stage-title">读懂并构建 Node/TS Agent Runtime</div>
+          <div class="stage-block"><b>学什么：</b><code>import type</code> 铁律、<code>ModelClient</code> 抽象与 Mock、Agent Loop 四防线（历史/<code>maxTurns</code>/入参校验/错误回传）、MCP SDK v2。</div>
+          <div class="stage-block"><b>微练习：</b>60 行纯 TS 写通本地 Agent Loop，再精读改造 <code>baseAgent</code>，或用 <code>@modelcontextprotocol/server</code> 注册设计规范工具。</div>
+          <div class="stage-block"><b>通关验收：</b>能顺着泛型与 Schema 推导链路独立读懂 <code>baseAgent</code>、MCP SDK v2 或 Vercel AI SDK 源码并扩展工具。</div>
+        </div>
+      </div>
+
+      <h3>6.2 精选 8 份 2025–2026 权威一手免费学习资源</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>权威免费资源</th>
+              <th>适用阶段</th>
+              <th>推荐理由与使用方式</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html" target="_blank" rel="noopener"><strong>1. TypeScript 官方 Handbook v2 & TSConfig Reference</strong></a></td>
+              <td>阶段 1–4 字典</td>
+              <td>微软一手标准：重点精读 <em>Everyday Types</em>、<em>Narrowing</em>、<em>Generics</em> 三章，配置查 <a href="https://www.typescriptlang.org/tsconfig/" target="_blank" rel="noopener">TSConfig Reference</a>。</td>
+            </tr>
+            <tr>
+              <td><a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener"><strong>2. TypeScript Playground（官方在线演练场）</strong></a></td>
+              <td>阶段 1–3</td>
+              <td>零环境打开即试（已上线 WASM TS 7.1 内核），右侧实时看擦除后的纯 JS，秒懂什么是“纯可擦除语法”。</td>
+            </tr>
+            <tr>
+              <td><a href="https://www.totaltypescript.com/books/total-typescript-essentials" target="_blank" rel="noopener"><strong>3. Total TypeScript Essentials（16 章免费书 + 闯关题）</strong></a></td>
+              <td>阶段 1–3 主线</td>
+              <td>Matt Pocock 免费神作，配套 <a href="https://www.totaltypescript.com/tutorials" target="_blank" rel="noopener">Beginner's TS（18 题）/ React with TS（21 题）/ Solving Errors（10 题）</a> 与 TSConfig 速查表。</td>
+            </tr>
+            <tr>
+              <td><a href="https://react.dev/learn/typescript" target="_blank" rel="noopener"><strong>4. React 官方文档：Using TypeScript</strong></a></td>
+              <td>阶段 2 必读</td>
+              <td>官方最现代简洁的 React + TS 范式，示范函数 Props、Hooks 与 DOM 事件类型，避开过时套路。</td>
+            </tr>
+            <tr>
+              <td><a href="https://nodejs.org/learn/typescript/introduction" target="_blank" rel="noopener"><strong>5. Node.js 官方文档：Learn TypeScript</strong></a></td>
+              <td>阶段 1、3、4</td>
+              <td>直接示范 <code>satisfies</code> 与 <a href="https://nodejs.org/learn/typescript/run-natively" target="_blank" rel="noopener">原生类型擦除直跑</a>、<code>tsx</code> 与传统转译三条路径边界。</td>
+            </tr>
+            <tr>
+              <td><a href="https://zod.dev/v4" target="_blank" rel="noopener"><strong>6. Zod v4 官方文档 & Standard Schema</strong></a></td>
+              <td>阶段 3–4 必查</td>
+              <td>以 <code>zod.dev/v4</code> 与 <a href="https://standardschema.dev/" target="_blank" rel="noopener">standardschema.dev</a> 为准，掌握 <code>zod/mini</code> 与 <code>z.toJSONSchema()</code>，远离 AI 旧 v3 写法。</td>
+            </tr>
+            <tr>
+              <td><a href="https://typehero.dev/explore/beginner" target="_blank" rel="noopener"><strong>7. TypeHero 开源类型练习社区</strong></a></td>
+              <td>阶段 2–4 巩固</td>
+              <td>只刷 <code>Beginner</code> / <code>Easy</code> 与 <em>TS Foundations</em>（12 关）练手感，切勿陷入 <code>Hard/Extreme</code> 类型体操。</td>
+            </tr>
+            <tr>
+              <td><a href="https://ts.sdk.modelcontextprotocol.io/v2/get-started/first-server.html" target="_blank" rel="noopener"><strong>8. MCP TS SDK v2 文档 & Microsoft TS 博客</strong></a></td>
+              <td>阶段 4 & 跟进</td>
+              <td>看懂极简 TS + Zod 标准 AI 工具服务；订阅 <a href="https://devblogs.microsoft.com/typescript/" target="_blank" rel="noopener">Microsoft TS Blog</a> 跟进 7.x 动态。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>6.3 核心一手研究与官方引用精选（完整 171 条见附件）</h3>
+      <div class="callout">
+        <p style="font-size:13.2px; line-height:1.8;">
+          • <a href="https://blog.github.com/news-insights/octoverse/typescript-python-and-the-ai-feedback-loop-changing-software-development/" target="_blank" rel="noopener">GitHub Octoverse 2025: TypeScript, Python, and the AI feedback loop</a><br />
+          • <a href="https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/" target="_blank" rel="noopener">Announcing TypeScript 6.0</a> · <a href="https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/" target="_blank" rel="noopener">Announcing TypeScript 7.0</a> · <a href="https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/" target="_blank" rel="noopener">TypeScript 7.1 RC</a><br />
+          • <a href="https://arxiv.org/abs/2504.09246" target="_blank" rel="noopener">PLDI 2025: Type-Constrained Code Generation with Language Models (arXiv:2504.09246)</a><br />
+          • <a href="https://arxiv.org/html/2602.17955v2" target="_blank" rel="noopener">MSR 2026: Mining Type Constructs Using Patterns in AI-Generated Code (arXiv:2602.17955)</a><br />
+          • <a href="https://www.ultracite.ai/research/type-escape-hatches" target="_blank" rel="noopener">Ultracite Research: Why TypeScript lets you overrule its type checker (694k LOC audit)</a><br />
+          • <a href="https://vite.dev/blog/announcing-vite8" target="_blank" rel="noopener">Vite 8.0 (Rolldown + Oxc)</a> · <a href="https://oxc.rs/blog/2025-08-17-oxlint-type-aware.html" target="_blank" rel="noopener">Oxlint Type-Aware</a> · <a href="https://zod.dev/v4" target="_blank" rel="noopener">Zod v4 Release Notes</a><br />
+          • <strong>完整 32 KB 原文 + 全部 171 条来源索引：</strong><a href="../research/ts-panorama-gemini-deep-research.md">点击查看 gemini-deep-research.md</a>
+        </p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>整理与交互化重构：@Fiona（基于 Google Gemini Deep Research `4 Carbon` 报告 + <code>baseAgent</code> 实景对照）</span>
+      <span>支持 Raft 浅色 / 深色主题自动适配 · 可在评论区随时提问或点选第 1 课起点</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // 1. Interactive State Machine Playground
+      const STATES = {
+        idle: {
+          badge: "IDLE",
+          badgeStyle: "background:var(--surface-subtle); color:var(--text-secondary); border:1px solid var(--border);",
+          title: "等待指令输入",
+          body: "当前无运行中任务。输入框处于可聚焦态，等待用户发起新请求。",
+          actions: "",
+          ts: `// 当前收窄后的类型：{ status: "idle" }
+case "idle":
+  // 此分支只存在 status，无多余载荷字段
+  return "等待指令输入";`
+        },
+        thinking: {
+          badge: "THINKING · 流式生成中",
+          badgeStyle: "background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent-border);",
+          title: "正在思考规划步骤…",
+          body: "已读取 baseAgent/types.ts，正在分析工具调用入参（partialThought 实时流式追加）。",
+          actions: "",
+          ts: `// 当前收窄后的类型：{ status: "thinking"; partialThought: string }
+case "thinking":
+  // ✔ 编辑器自动解锁 state.partialThought
+  // ✖ 若误写 state.answer 或 state.durationMs 立刻红线报错！
+  return \`思考中：\${state.partialThought}\`;`
+        },
+        awaiting_approval: {
+          badge: "AWAITING APPROVAL · 需人工确认",
+          badgeStyle: "background:var(--amber-soft); color:var(--amber); border:1px solid var(--amber-border);",
+          title: "请求执行高危工具 [deploy_migration]",
+          body: "此操作将修改生产环境配置，已暂停 Agent 循环，等待你的显式决定。",
+          actions: '<div class="ui-actions"><span class="fake-btn primary">批准执行 (approve)</span><span class="fake-btn">拒绝 (reject)</span></div>',
+          ts: `// 当前收窄后的类型：
+// { status: "awaiting_approval"; toolName: string; onConfirm: () => void }
+case "awaiting_approval":
+  // ✔ 自动解锁 toolName 与 onConfirm 回调，对应交互双确认弹窗
+  return \`请求执行高危工具 [\${state.toolName}]，等待人工确认\`;`
+        },
+        completed: {
+          badge: "COMPLETED · 已完成",
+          badgeStyle: "background:var(--green-soft); color:var(--green); border:1px solid var(--green-border);",
+          title: "已完成类型检查与重构",
+          body: "共检查 14 个文件，0 个类型错误，耗时 420ms（TS 7.0 原生引擎）。",
+          actions: "",
+          ts: `// 当前收窄后的类型：
+// { status: "completed"; answer: string; durationMs: number }
+case "completed":
+  // ✔ 自动解锁 answer 与 durationMs（均为确定存在的必填字段，无需写 ?. 判空）
+  return \`\${state.answer} (耗时 \${state.durationMs}ms)\`;`
+        },
+        failed: {
+          badge: "FAILED · 可重试",
+          badgeStyle: "background:var(--red-soft); color:var(--red); border:1px solid var(--red-border);",
+          title: "执行失败：外部接口返回字段缺失",
+          body: "Zod safeParse 拦截到非法载荷（limit 期望 number，实际收到 \"abc\"）。",
+          actions: '<div class="ui-actions"><span class="fake-btn primary">重试一次 (canRetry: true)</span></div>',
+          ts: `// 当前收窄后的类型：
+// { status: "failed"; reason: string; canRetry: boolean }
+case "failed":
+  // ✔ 自动解锁 reason 与 canRetry，驱动是否展示“重试”按钮
+  return \`执行失败：\${state.reason}\`;`
+        }
+      };
+
+      let currentState = "idle";
+      let abortedAdded = false;
+
+      const uiPreview = document.getElementById("pg-ui-preview");
+      const tsCode = document.getElementById("pg-ts-code");
+      const errBanner = document.getElementById("pg-error-banner");
+      const toggleAbortedBtn = document.getElementById("btn-toggle-aborted");
+      const stateBtns = document.querySelectorAll("[data-state]");
+
+      function renderStateMachine() {
+        const s = STATES[currentState];
+        uiPreview.innerHTML =
+          `<div class="ui-bubble-status" style="${s.badgeStyle}">${s.badge}</div>` +
+          `<div class="ui-bubble-title">${s.title}</div>` +
+          `<div class="ui-bubble-body">${s.body}</div>` +
+          s.actions;
+
+        const unionTail = abortedAdded
+          ? `\n  | { status: "aborted"; stoppedBy: "user" }; // ◀ 新增状态！`
+          : `;`;
+
+        tsCode.textContent =
+`type AgentStepState =
+  | { status: "idle" }
+  | { status: "thinking"; partialThought: string }
+  | { status: "awaiting_approval"; toolName: string; onConfirm: () => void }
+  | { status: "completed"; answer: string; durationMs: number }
+  | { status: "failed"; reason: string; canRetry: boolean }${unionTail}
+
+${s.ts}
+
+default: {
+  // 自动化走查哨兵：漏处理任何一种 status 立即编译失败
+  const _exhaustive: never = state;${abortedAdded ? " // ❌ 红线报错！漏了 \"aborted\"" : ""}
+  return _exhaustive;
+}`;
+
+        errBanner.classList.toggle("show", abortedAdded);
+        toggleAbortedBtn.classList.toggle("active", abortedAdded);
+        toggleAbortedBtn.textContent = abortedAdded
+          ? "已新增 \"aborted\"（点此撤销，恢复编译通过）"
+          : "模拟产品加需求：新增 6th 状态 \"aborted\"";
+      }
+
+      stateBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentState = btn.getAttribute("data-state");
+          stateBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          renderStateMachine();
+        });
+      });
+
+      toggleAbortedBtn.addEventListener("click", () => {
+        abortedAdded = !abortedAdded;
+        renderStateMachine();
+      });
+      renderStateMachine();
+
+      // 2. tsconfig.json Switcher
+      const TSCONFIG_VITE = `{
+  "compilerOptions": {
+    "target": "es2025",
+    "module": "preserve",           // 交给 Vite 8 / Rolldown 处理模块打包
+    "moduleDetection": "force",
+    "resolveJsonModule": true,
+    "allowJs": true,
+    "skipLibCheck": true,
+    "noEmit": true,                 // tsc 只负责静态质检，不生成多余 .js
+
+    "strict": true,                 // TS 6/7 已默认开启，显式写出更清晰
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true
+  },
+  "include": ["src"]
+}`;
+
+      const TSCONFIG_NODE = `{
+  "compilerOptions": {
+    "target": "es2025",
+    "module": "nodenext",             // ◀ 切换：精准对齐 Node.js 原生 ESM 解析
+    "allowImportingTsExtensions": true, // ◀ 新增：允许 import "./agent.ts"
+    "types": ["node"],                // ◀ 新增：收敛全局类型包，提速 20–50%
+    "moduleDetection": "force",
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true,                   // 直接用 node src/index.ts 擦除类型直跑
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "verbatimModuleSyntax": true,     // 漏写 import type 时提前拦住运行报错
+    "erasableSyntaxOnly": true        // 提前拦住 Node 不支持的 enum 等旧语法
+  },
+  "include": ["src"]
+}`;
+
+      const tsconfigPreview = document.getElementById("tsconfig-preview");
+      const tsconfigNote = document.getElementById("tsconfig-note");
+      const btnVite = document.getElementById("btn-ts-vite");
+      const btnNode = document.getElementById("btn-ts-node");
+
+      function renderTsConfig(mode) {
+        const isVite = mode === "vite";
+        btnVite.classList.toggle("active", isVite);
+        btnNode.classList.toggle("active", !isVite);
+        tsconfigPreview.textContent = isVite ? TSCONFIG_VITE : TSCONFIG_NODE;
+        tsconfigNote.innerHTML = isVite
+          ? "<strong>适用场景：</strong>React / Vue + Vite 8 交互前端项目。打包与路径别名交由 Vite 处理，<code>tsc --noEmit</code> 专注做类型走查。"
+          : "<strong>适用场景：</strong>直接用 <code>node --watch src/index.ts</code>（Node 24 LTS+）运行的本地工具脚本或 AI Agent Runtime，只需改 3 处即可免构建直跑。";
+      }
+      btnVite.addEventListener("click", () => renderTsConfig("vite"));
+      btnNode.addEventListener("click", () => renderTsConfig("node"));
+      renderTsConfig("vite");
+
+      // 3. Interactive 10-Item AI Diff Review Checklist
+      const CHECKLIST_ITEMS = [
+        ["1. 拦截显式 any 与隐式 any 渗透", "除了搜 : any / as any，重点查 JSON.parse()、res.json() 等默认返回 any 的调用——必须先接为 unknown 再过 Zod，或开 no-unsafe-assignment。"],
+        ["2. 一票否决双重强转“洗白”（as unknown as X）", "这是 AI 绕过单层断言检查与 no-explicit-any 的经典后门，直接架空权限/状态安全，见到必须要求重构数据转换逻辑。"],
+        ["3. 禁止对 API / 表单 / LLM 输出用 as 断言", "看到 fetch(...).then(r => r.json()) as ApiResult 一律替换为 Zod v4 的 .safeParse()，as 在运行时零保护力。"],
+        ["4. 甄别非空断言 !，也别机械全换成 ?.", "不能乱加 users.find(...)!.age，但也别盲目全换 ?.（会静默变 undefined 掩盖故障）；应显式写 if (!user) 空状态分支或 ?? 默认值。"],
+        ["5. 封杀 @ts-ignore 与敷衍的 @ts-expect-error", "永久禁用 @ts-ignore；极少数测试需用 @ts-expect-error 时必须写明真实原因，防 AI 用无意义注释糊弄 Linter。"],
+        ["6. 核查数组下标与动态字典判空", "确认开启 noUncheckedIndexedAccess: true，检查 list[0] / map[key] 是否先抽成局部变量并完成 undefined 判空收窄。"],
+        ["7. 检查工厂函数是否漏加 as const 导致字面量宽化", "辅助函数返回 { kind: \"team\", id } 若漏了 as const 或返回注解，kind 会宽化成 string，诱发下游一连串错误强转。"],
+        ["8. 清理“多布尔值状态拼盘”与裸配置字典", "看到 AI 用 isLoading + isError + isSuccess 控同一视图时，立刻要求重构成单一可辨识联合；枚举映射补齐 satisfies。"],
+        ["9. 防前后端 / MCP 类型漂移与多余字段泄露", "从共享无依赖 Schema 推导双端类型；MCP Server 中务必用 outputSchema.parse(rawResult) 剥离未声明的内部多余字段。"],
+        ["10. 识别旧语料惯性与 TS2589 递归限流误判", "查 AI 是否误写了 enum、Zod v3 旧写法或漏写 import type；遇到 TS2589 应简化过深泛型，别让 AI 改坏正常业务代码。"]
+      ];
+
+      const listEl = document.getElementById("ai-checklist");
+      const progressEl = document.getElementById("checklist-progress");
+      const resetBtn = document.getElementById("btn-reset-checklist");
+      const checkedSet = new Set();
+
+      function updateProgress() {
+        progressEl.textContent = `${checkedSet.size} / ${CHECKLIST_ITEMS.length} 已核对`;
+      }
+
+      CHECKLIST_ITEMS.forEach(([title, desc], idx) => {
+        const label = document.createElement("label");
+        label.className = "check-item";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.addEventListener("change", () => {
+          if (cb.checked) checkedSet.add(idx);
+          else checkedSet.delete(idx);
+          label.classList.toggle("checked", cb.checked);
+          updateProgress();
+        });
+        const content = document.createElement("div");
+        content.innerHTML = `<div class="check-title">${title}</div><div class="check-desc">${desc}</div>`;
+        label.appendChild(cb);
+        label.appendChild(content);
+        listEl.appendChild(label);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        checkedSet.clear();
+        listEl.querySelectorAll(".check-item").forEach((el) => {
+          el.classList.remove("checked");
+          el.querySelector("input").checked = false;
+        });
+        updateProgress();
+      });
+    })();
+  </script>
+</body>
+</html>
